@@ -1159,3 +1159,5 @@ pip-selfcheck.json
 # Additional files built by Visual Studio
 
 # End of https://www.toptal.com/developers/gitignore/api/csharp,c++,python,venv,aspnetcore,visualstudio,visualstudiocode,rider,pycharm,react,angular,git,dotenv
+
+*.Tests/

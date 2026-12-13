@@ -5,6 +5,12 @@
       "Microsoft.AspNetCore": "Warning"
     }
   },
+  "Jwt": {
+    "Issuer": "EquipmentScanner",
+    "Audience": "EquipmentScanner.Frontend",
+    "SigningKey": "change_me",
+    "AccessTokenMinutes": 30
+  },
   "ConnectionStrings": {
       "EquipmentScanner": "Host=localhost;Port=15432;Database=equipment_scanner;Username=equipment_scanner;Password=change_me"
   }

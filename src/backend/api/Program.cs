@@ -1,5 +1,13 @@
+using EquipmentScanner.Api.Extensions;
+using EquipmentScanner.Api.OpenApi;
+using EquipmentScanner.Application.Repositories.Interfaces;
+using EquipmentScanner.Application.Services;
+using EquipmentScanner.Application.Services.Interfaces;
+using EquipmentScanner.Domain.Models;
 using EquipmentScanner.Infrastructure.Contexts;
 using EquipmentScanner.Infrastructure.HealthChecks;
+using EquipmentScanner.Infrastructure.Repositories;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 
@@ -8,34 +16,51 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 
 builder.Services.AddControllers();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 
-var connectionString = builder.Configuration.GetConnectionString("EquipmentScanner")
-    ?? throw new InvalidOperationException(
-        "Set ConnectionStrings:EquipmentScanner in appsettings.Development.json or provide " +
-        "the ConnectionStrings__EquipmentScanner environment variable.");
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.Configure<PasswordHasherOptions>(options => options.IterationCount = 220_000);
+builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+builder.Services.AddJWTAuthentication(builder.Configuration);
 
-builder.Services.AddDbContext<EquipmentScannerDbContext>(options =>
-    options.UseNpgsql(connectionString));
+builder.Services.AddDbContext<EquipmentScannerDbContext>((services, options) =>
+{
+    var configuration = services.GetRequiredService<IConfiguration>();
+    var connectionString = configuration.GetConnectionString("EquipmentScanner")
+        ?? throw new InvalidOperationException(
+            "Set ConnectionStrings:EquipmentScanner in appsettings.Development.json or provide " +
+            "the ConnectionStrings__EquipmentScanner environment variable.");
+    options.UseNpgsql(connectionString);
+});
 builder.Services.AddHealthChecks()
     .AddCheck<PostgresHealthCheck>("postgres");
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+    options.AddDocumentTransformer<BearerSecuritySchemeTransformer>());
 
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
-    app.MapScalarApiReference();
+    app.MapOpenApi().AllowAnonymous();
+    app.MapScalarApiReference().AllowAnonymous();
 }
 
 app.UseHttpsRedirection();
+app.UseExceptionHandler();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-app.MapHealthChecks("/health/db");
+app.MapHealthChecks("/health/db").AllowAnonymous();
 
 app.Run();
+
+public partial class Program
+{
+}
