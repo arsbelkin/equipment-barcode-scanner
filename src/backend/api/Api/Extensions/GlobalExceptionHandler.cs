@@ -30,8 +30,18 @@ public class GlobalExceptionHandler : IExceptionHandler
                 ExistedEmailException => StatusCodes.Status409Conflict,
                 LoginException => StatusCodes.Status401Unauthorized,
                 NotValidUserException => StatusCodes.Status401Unauthorized,
+                NotValidScanException => StatusCodes.Status404NotFound,
+                PhotoTooLargeException => StatusCodes.Status413PayloadTooLarge,
+                UnsupportedPhotoFormatException => StatusCodes.Status415UnsupportedMediaType,
                 _ => StatusCodes.Status400BadRequest
             };
+        }
+        else if (exception is BadHttpRequestException badRequestException)
+        {
+            statusCode = badRequestException.StatusCode;
+            title = statusCode == StatusCodes.Status413PayloadTooLarge
+                ? "Превышен допустимый размер запроса."
+                : "Некорректный запрос.";
         }
         else
         {

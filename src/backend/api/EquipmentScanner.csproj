@@ -25,6 +25,8 @@
 
     <ItemGroup>
         <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />
+        <Content Remove="Storage/Photos/**" />
+        <None Remove="Storage/Photos/**" />
     </ItemGroup>
 
     <ItemGroup>

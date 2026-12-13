@@ -1,5 +1,6 @@
 using EquipmentScanner.Api.Extensions;
 using EquipmentScanner.Api.OpenApi;
+using EquipmentScanner.Application.Configurations;
 using EquipmentScanner.Application.Repositories.Interfaces;
 using EquipmentScanner.Application.Services;
 using EquipmentScanner.Application.Services.Interfaces;
@@ -7,6 +8,7 @@ using EquipmentScanner.Domain.Models;
 using EquipmentScanner.Infrastructure.Contexts;
 using EquipmentScanner.Infrastructure.HealthChecks;
 using EquipmentScanner.Infrastructure.Repositories;
+using EquipmentScanner.Infrastructure.Storage;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
@@ -21,6 +23,13 @@ builder.Services.AddProblemDetails();
 
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IScanRepository, ScanRepository>();
+builder.Services.AddScoped<IScanService, ScanService>();
+builder.Services.AddScoped<IPhotoStorage, LocalPhotoStorage>();
+builder.Services.AddOptions<PhotoStorageOptions>()
+    .Bind(builder.Configuration.GetSection(PhotoStorageOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 builder.Services.Configure<PasswordHasherOptions>(options => options.IterationCount = 220_000);
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddJWTAuthentication(builder.Configuration);

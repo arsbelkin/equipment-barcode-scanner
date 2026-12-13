@@ -22,6 +22,60 @@ namespace EquipmentScanner.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("EquipmentScanner.Domain.Models.ScanRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasComment("Id");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasComment("Формат фотографии");
+
+                    b.Property<DateTime>("CreatedTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasComment("Время загрузки");
+
+                    b.Property<string>("OriginalFileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasComment("Исходное имя фотографии");
+
+                    b.Property<long>("Size")
+                        .HasColumnType("bigint")
+                        .HasComment("Размер файла в байтах");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer")
+                        .HasComment("Статус сканирования");
+
+                    b.Property<string>("StoredFileName")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasComment("Имя файла в хранилище");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasComment("Пользователь, загрузивший фотографию");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StoredFileName")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("ScanRequests", null, t =>
+                        {
+                            t.HasComment("Фотографии для сканирования");
+                        });
+                });
+
             modelBuilder.Entity("EquipmentScanner.Domain.Models.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -56,6 +110,15 @@ namespace EquipmentScanner.Infrastructure.Migrations
                         {
                             t.HasComment("Пользователи");
                         });
+                });
+
+            modelBuilder.Entity("EquipmentScanner.Domain.Models.ScanRequest", b =>
+                {
+                    b.HasOne("EquipmentScanner.Domain.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }
