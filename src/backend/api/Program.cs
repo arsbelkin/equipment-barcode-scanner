@@ -7,8 +7,10 @@ using EquipmentScanner.Application.Services.Interfaces;
 using EquipmentScanner.Domain.Models;
 using EquipmentScanner.Infrastructure.Contexts;
 using EquipmentScanner.Infrastructure.HealthChecks;
+using EquipmentScanner.Infrastructure.Messaging;
 using EquipmentScanner.Infrastructure.Repositories;
 using EquipmentScanner.Infrastructure.Storage;
+using EquipmentScanner.Workers;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
@@ -26,6 +28,17 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IScanRepository, ScanRepository>();
 builder.Services.AddScoped<IScanService, ScanService>();
 builder.Services.AddScoped<IPhotoStorage, LocalPhotoStorage>();
+builder.Services.AddScoped<IScanDispatchService, ScanDispatchService>();
+builder.Services.AddSingleton<IRecognitionRequestPublisher, RabbitMqRecognitionRequestPublisher>();
+builder.Services.AddHostedService<ScanDispatchWorker>();
+builder.Services.AddOptions<RabbitMqOptions>()
+    .Bind(builder.Configuration.GetSection(RabbitMqOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+builder.Services.AddOptions<ScanDispatchOptions>()
+    .Bind(builder.Configuration.GetSection(ScanDispatchOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 builder.Services.AddOptions<PhotoStorageOptions>()
     .Bind(builder.Configuration.GetSection(PhotoStorageOptions.SectionName))
     .ValidateDataAnnotations()

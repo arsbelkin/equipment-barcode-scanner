@@ -70,6 +70,8 @@ namespace EquipmentScanner.Infrastructure.Migrations
 
                     b.HasIndex("UserId");
 
+                    b.HasIndex("Status", "CreatedTime");
+
                     b.ToTable("ScanRequests", null, t =>
                         {
                             t.HasComment("Фотографии для сканирования");

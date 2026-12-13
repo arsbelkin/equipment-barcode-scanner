@@ -13,5 +13,11 @@
   },
   "ConnectionStrings": {
       "EquipmentScanner": "Host=localhost;Port=15432;Database=equipment_scanner;Username=equipment_scanner;Password=change_me"
+  },
+  "RabbitMq": {
+    "HostName": "localhost",
+    "Port": 5672,
+    "UserName": "equipment_scanner",
+    "Password": "change_me"
   }
 }

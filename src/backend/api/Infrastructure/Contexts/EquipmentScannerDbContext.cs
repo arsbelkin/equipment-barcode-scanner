@@ -30,6 +30,7 @@ public class EquipmentScannerDbContext : DbContext
 
         scanEntity.ToTable("ScanRequests", s => s.HasComment("Фотографии для сканирования"));
         scanEntity.HasIndex(s => s.StoredFileName).IsUnique();
+        scanEntity.HasIndex(s => new { s.Status, s.CreatedTime });
         scanEntity.HasOne<User>().WithMany().HasForeignKey(s => s.UserId)
             .OnDelete(DeleteBehavior.Restrict);
 
