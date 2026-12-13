@@ -586,6 +586,12 @@ FodyWeavers.xsd
 
 ### dotenv ###
 .env
+.env.*
+!.env.template
+!.env.*.template
+
+# Local API configuration
+/src/backend/api/appsettings.Development.json
 
 ### Git ###
 # Created by git for backups. To disable backups in Git:

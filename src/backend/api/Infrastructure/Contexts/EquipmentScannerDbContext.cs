@@ -10,6 +10,12 @@ public class EquipmentScannerDbContext : DbContext
     public EquipmentScannerDbContext(DbContextOptions<EquipmentScannerDbContext> options) :
         base(options)
     {}
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+        SetupIdentityModel(modelBuilder);
+    }
     
     public static void SetupIdentityModel(ModelBuilder modelBuilder)
     {
