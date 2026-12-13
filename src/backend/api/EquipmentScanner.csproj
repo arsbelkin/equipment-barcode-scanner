@@ -8,6 +8,8 @@
 
     <ItemGroup>
         <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.16" />
+        <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
         <PackageReference Include="Scalar.AspNetCore" Version="3.5.0" />
     </ItemGroup>
 
@@ -16,7 +18,6 @@
       <Folder Include="Application\Repositories\Interfaces\" />
       <Folder Include="Application\Services\Interfaces\" />
       <Folder Include="Domain\Enums\" />
-      <Folder Include="Domain\Models\" />
       <Folder Include="Infrastructure\Repositories\" />
       <Folder Include="Workers\" />
     </ItemGroup>
