@@ -3,6 +3,7 @@ import signal
 from threading import Event
 
 from recognition_worker.config import Settings
+from recognition_worker.barcode_recognizer import BarcodeRecognizer
 from recognition_worker.photo_inspector import PhotoInspector
 from recognition_worker.worker import RecognitionWorker
 
@@ -26,7 +27,7 @@ def main() -> int:
     signal.signal(signal.SIGINT, request_shutdown)
     signal.signal(signal.SIGTERM, request_shutdown)
 
-    worker = RecognitionWorker(settings, PhotoInspector(settings.photos_root))
+    worker = RecognitionWorker(settings, PhotoInspector(settings.photos_root), BarcodeRecognizer())
     try:
         worker.run(stop_event)
     except Exception:

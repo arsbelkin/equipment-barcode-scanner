@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using EquipmentScanner.Domain.Enums;
+using EquipmentScanner.Application.TransferModels.Recognition;
 
 namespace EquipmentScanner.Application.TransferModels.Scan;
 
@@ -13,4 +14,7 @@ public class ScanInfoDTO
 
     [JsonConverter(typeof(JsonStringEnumConverter<ScanStatus>))]
     public ScanStatus Status { get; set; }
+    public List<RecognizedCodeDTO> Codes { get; set; } = [];
+    public string? Error { get; set; }
+    public DateTime? CompletedTime { get; set; }
 }

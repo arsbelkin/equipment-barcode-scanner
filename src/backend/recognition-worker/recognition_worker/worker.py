@@ -1,3 +1,4 @@
+import json
 import logging
 from threading import Event
 
@@ -5,6 +6,7 @@ import pika
 from pika.adapters.blocking_connection import BlockingChannel
 
 from recognition_worker.config import Settings
+from recognition_worker.barcode_recognizer import BarcodeRecognizer
 from recognition_worker.models import InvalidJobError, RecognitionRequest
 from recognition_worker.photo_inspector import PhotoInspector
 
@@ -13,9 +15,10 @@ logger = logging.getLogger(__name__)
 
 
 class RecognitionWorker:
-    def __init__(self, settings: Settings, inspector: PhotoInspector) -> None:
+    def __init__(self, settings: Settings, inspector: PhotoInspector, recognizer: BarcodeRecognizer) -> None:
         self._settings = settings
         self._inspector = inspector
+        self._recognizer = recognizer
 
     def run(self, stop_event: Event) -> None:
         while not stop_event.is_set():
@@ -47,6 +50,7 @@ class RecognitionWorker:
             # Keep declaration compatible with the .NET publisher's existing queue.
             channel.queue_declare(queue=self._settings.request_queue, durable=True)
             channel.queue_declare(queue=self._settings.failed_queue, durable=True)
+            channel.queue_declare(queue=self._settings.result_queue, durable=True)
             channel.basic_qos(prefetch_count=1)
             channel.confirm_delivery()
             logger.info("Waiting for jobs: queue=%s photos_root=%s",
@@ -66,7 +70,6 @@ class RecognitionWorker:
     ) -> None:
         try:
             request = RecognitionRequest.from_message(body, properties.message_id)
-            photo = self._inspector.inspect(request)
         except InvalidJobError as error:
             # Preserve bad jobs in a separate durable queue before acknowledging them.
             # Publisher confirms and mandatory routing prevent silent loss here.
@@ -87,7 +90,26 @@ class RecognitionWorker:
                            self._settings.failed_queue, properties.message_id, error)
             return
 
-        # This first stage only inspects the photo; barcode recognition comes next.
-        logger.info("Photo inspected: scan_id=%s image_key=%s content_type=%s size=%s",
-                    request.scan_id, request.image_key, request.content_type, photo.size)
+        try:
+            photo = self._inspector.inspect(request)
+            codes = self._recognizer.recognize(photo.path)
+            status = "Completed" if codes else "NotRecognized"
+            result = {"scanId": str(request.scan_id), "status": status, "codes": codes, "error": None}
+        except InvalidJobError as error:
+            result = {"scanId": str(request.scan_id), "status": "Failed", "codes": [], "error": str(error)}
+
+        # Publisher confirms are enabled on this channel. Only acknowledge the
+        # request once RabbitMQ has accepted the persistent result message.
+        channel.basic_publish(
+            exchange="",
+            routing_key=self._settings.result_queue,
+            mandatory=True,
+            properties=pika.BasicProperties(
+                content_type="application/json", content_encoding="utf-8", delivery_mode=2,
+                message_id=str(request.scan_id), type="recognition.result",
+            ),
+            body=json.dumps(result, ensure_ascii=True).encode("utf-8"),
+        )
         channel.basic_ack(delivery_tag=delivery_tag)
+        logger.info("Recognition result sent: scan_id=%s status=%s codes=%s",
+                    request.scan_id, result["status"], len(result["codes"]))

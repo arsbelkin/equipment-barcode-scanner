@@ -18,6 +18,9 @@
     "HostName": "localhost",
     "Port": 5672,
     "UserName": "equipment_scanner",
-    "Password": "change_me"
+    "Password": "change_me",
+    "RequestQueue": "recognition.requests",
+    "ResultQueue": "recognition.results",
+    "FailedResultQueue": "recognition.results.failed"
   }
 }

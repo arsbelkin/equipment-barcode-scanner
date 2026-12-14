@@ -38,6 +38,15 @@ public class ScansController : ControllerBase
         return CreatedAtAction(nameof(GetInfo), new { scanId = scan.Id }, scan);
     }
 
+    [HttpGet]
+    [ProducesResponseType<List<ScanInfoDTO>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<List<ScanInfoDTO>>> GetAll(CancellationToken cancellationToken)
+    {
+        var scans = await _scanService.GetScansAsync(GetUserId(), cancellationToken);
+        return Ok(scans);
+    }
+
     [HttpGet("{scanId:guid}")]
     [ProducesResponseType<ScanInfoDTO>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]

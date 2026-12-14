@@ -29,11 +29,19 @@ builder.Services.AddScoped<IScanRepository, ScanRepository>();
 builder.Services.AddScoped<IScanService, ScanService>();
 builder.Services.AddScoped<IPhotoStorage, LocalPhotoStorage>();
 builder.Services.AddScoped<IScanDispatchService, ScanDispatchService>();
+builder.Services.AddScoped<IRecognitionResultService, RecognitionResultService>();
 builder.Services.AddSingleton<IRecognitionRequestPublisher, RabbitMqRecognitionRequestPublisher>();
 builder.Services.AddHostedService<ScanDispatchWorker>();
+builder.Services.AddHostedService<RecognitionResultWorker>();
+builder.Services.AddOptions<RecognitionResultOptions>()
+    .Bind(builder.Configuration.GetSection(RecognitionResultOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 builder.Services.AddOptions<RabbitMqOptions>()
     .Bind(builder.Configuration.GetSection(RabbitMqOptions.SectionName))
     .ValidateDataAnnotations()
+    .Validate(options => new HashSet<string> { options.RequestQueue, options.ResultQueue, options.FailedResultQueue }.Count == 3,
+        "RabbitMQ request, result and failed result queues must be different.")
     .ValidateOnStart();
 builder.Services.AddOptions<ScanDispatchOptions>()
     .Bind(builder.Configuration.GetSection(ScanDispatchOptions.SectionName))

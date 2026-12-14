@@ -56,6 +56,7 @@ services:
       RABBITMQ_VHOST: /
       RABBITMQ_REQUEST_QUEUE: recognition.requests
       RABBITMQ_FAILED_QUEUE: recognition.requests.failed
+      RABBITMQ_RESULT_QUEUE: recognition.results
       PHOTOS_ROOT: /app/photos
       RECONNECT_DELAY_SECONDS: 5
       LOG_LEVEL: INFO

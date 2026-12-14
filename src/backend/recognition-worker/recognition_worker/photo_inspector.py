@@ -13,6 +13,7 @@ PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 @dataclass(frozen=True, slots=True)
 class PhotoInfo:
     size: int
+    path: Path
 
 
 class PhotoInspector:
@@ -43,4 +44,4 @@ class PhotoInspector:
         if not valid_signature:
             raise InvalidJobError("Photo signature does not match contentType.")
 
-        return PhotoInfo(size=info.st_size)
+        return PhotoInfo(size=info.st_size, path=path)

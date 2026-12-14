@@ -21,6 +21,16 @@ public class ScanRepository : IScanRepository
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
+    public async Task<List<ScanRequest>> GetScansByUserIdAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var scans = await _dbContext.ScanRequests.AsNoTracking()
+            .Where(scan => scan.UserId == userId)
+            .OrderByDescending(scan => scan.CreatedTime)
+            .ThenByDescending(scan => scan.Id)
+            .ToListAsync(cancellationToken);
+        return scans;
+    }
+
     public async Task<ScanRequest?> GetScanByIdAsync(
         Guid scanId, Guid userId, CancellationToken cancellationToken)
     {
@@ -38,6 +48,19 @@ public class ScanRepository : IScanRepository
             .Take(limit)
             .ToListAsync(cancellationToken);
         return scans;
+    }
+
+    public async Task<bool> SaveRecognitionResultAsync(Guid scanId, ScanStatus status, string codesJson,
+        string? error, CancellationToken cancellationToken)
+    {
+        var updated = await _dbContext.ScanRequests
+            .Where(scan => scan.Id == scanId && (scan.Status == ScanStatus.Uploaded || scan.Status == ScanStatus.Queued))
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(scan => scan.Status, status)
+                .SetProperty(scan => scan.CodesJson, codesJson)
+                .SetProperty(scan => scan.Error, error)
+                .SetProperty(scan => scan.CompletedTime, DateTime.UtcNow), cancellationToken);
+        return updated == 1;
     }
 
     public async Task MarkScanAsQueuedAsync(Guid scanId, CancellationToken cancellationToken)

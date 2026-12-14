@@ -1,1 +1,1 @@
-"""Equipment photo inspection worker."""
+"""Equipment barcode recognition worker."""

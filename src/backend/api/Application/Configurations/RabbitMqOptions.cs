@@ -24,6 +24,12 @@ public class RabbitMqOptions
     [Required]
     public string RequestQueue { get; set; } = "recognition.requests";
 
+    [Required]
+    public string ResultQueue { get; set; } = "recognition.results";
+
+    [Required]
+    public string FailedResultQueue { get; set; } = "recognition.results.failed";
+
     [Range(1, 120)]
     public int PublishTimeoutSeconds { get; set; } = 10;
 }

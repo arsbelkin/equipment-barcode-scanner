@@ -29,6 +29,17 @@ namespace EquipmentScanner.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasComment("Id");
 
+                    b.Property<string>("CodesJson")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("[]")
+                        .HasComment("Распознанные коды в JSON");
+
+                    b.Property<DateTime?>("CompletedTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasComment("Время завершения распознавания");
+
                     b.Property<string>("ContentType")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -38,6 +49,11 @@ namespace EquipmentScanner.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedTime")
                         .HasColumnType("timestamp with time zone")
                         .HasComment("Время загрузки");
+
+                    b.Property<string>("Error")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasComment("Ошибка распознавания");
 
                     b.Property<string>("OriginalFileName")
                         .IsRequired()

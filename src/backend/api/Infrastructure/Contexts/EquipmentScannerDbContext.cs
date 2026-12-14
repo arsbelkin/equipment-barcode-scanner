@@ -42,6 +42,9 @@ public class EquipmentScannerDbContext : DbContext
         scanEntity.Property(s => s.Size).HasComment("Размер файла в байтах").IsRequired();
         scanEntity.Property(s => s.CreatedTime).HasComment("Время загрузки").IsRequired();
         scanEntity.Property(s => s.Status).HasComment("Статус сканирования").IsRequired();
+        scanEntity.Property(s => s.CodesJson).HasDefaultValue("[]").HasComment("Распознанные коды в JSON").IsRequired();
+        scanEntity.Property(s => s.Error).HasMaxLength(500).HasComment("Ошибка распознавания");
+        scanEntity.Property(s => s.CompletedTime).HasComment("Время завершения распознавания");
     }
 
     private static void SetupUser(ModelBuilder modelBuilder)

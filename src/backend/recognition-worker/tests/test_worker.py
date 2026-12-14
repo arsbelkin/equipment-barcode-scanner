@@ -11,6 +11,7 @@ import pika
 from pika.adapters.blocking_connection import BlockingChannel
 
 from recognition_worker.config import Settings
+from recognition_worker.barcode_recognizer import BarcodeRecognizer
 from recognition_worker.models import InvalidJobError, RecognitionRequest
 from recognition_worker.photo_inspector import MAX_PHOTO_SIZE, PhotoInfo, PhotoInspector
 from recognition_worker.worker import RecognitionWorker
@@ -31,7 +32,7 @@ def request_body(scan_id=None, image_key=None, content_type="image/png"):
 def test_settings(root=Path("photos")):
     return Settings(
         host="localhost", port=5672, user="test", password="test-secret", virtual_host="/",
-        request_queue="test.requests", failed_queue="test.requests.failed", photos_root=root,
+        request_queue="test.requests", failed_queue="test.requests.failed", result_queue="test.results", photos_root=root,
         reconnect_delay_seconds=1, log_level="INFO",
     )
 
@@ -113,17 +114,28 @@ class AcknowledgementTests(unittest.TestCase):
     def setUp(self):
         self.channel = Mock(spec=BlockingChannel)
         self.inspector = Mock(spec=PhotoInspector)
-        self.inspector.inspect.return_value = PhotoInfo(size=100)
-        self.worker = RecognitionWorker(test_settings(), self.inspector)
+        self.inspector.inspect.return_value = PhotoInfo(size=100, path=Path("photo.png"))
+        self.recognizer = Mock(spec=BarcodeRecognizer)
+        self.recognizer.recognize.return_value = [{"text": "EQ-0001", "format": "QRCode"}]
+        self.worker = RecognitionWorker(test_settings(), self.inspector, self.recognizer)
         self.scan_id = uuid4()
         self.body = request_body(scan_id=self.scan_id)
         self.properties = pika.BasicProperties(message_id=str(self.scan_id), content_type="application/json")
 
-    def test_successful_inspection_is_acknowledged(self):
+    def test_result_is_published_before_request_is_acknowledged(self):
         self.worker.handle_message(self.channel, 42, self.properties, self.body)
         self.inspector.inspect.assert_called_once()
         self.channel.basic_ack.assert_called_once_with(delivery_tag=42)
-        self.channel.basic_publish.assert_not_called()
+        publication = self.channel.basic_publish.call_args.kwargs
+        self.assertEqual("test.results", publication["routing_key"])
+        self.assertTrue(publication["mandatory"])
+        self.assertEqual(2, publication["properties"].delivery_mode)
+        self.assertEqual(str(self.scan_id), publication["properties"].message_id)
+        result = json.loads(publication["body"])
+        self.assertEqual("Completed", result["status"])
+        self.assertEqual("EQ-0001", result["codes"][0]["text"])
+        self.assertEqual("basic_publish", self.channel.mock_calls[0][0])
+        self.assertEqual(call.basic_ack(delivery_tag=42), self.channel.mock_calls[1])
 
     def test_bad_request_is_preserved_in_failed_queue_before_ack(self):
         self.worker.handle_message(self.channel, 42, self.properties, b"invalid-json")
@@ -144,10 +156,13 @@ class AcknowledgementTests(unittest.TestCase):
             self.worker.handle_message(self.channel, 42, self.properties, b"invalid-json")
         self.channel.basic_ack.assert_not_called()
 
-    def test_missing_photo_is_forwarded_to_failed_queue(self):
+    def test_missing_photo_returns_a_failed_result(self):
         self.inspector.inspect.side_effect = InvalidJobError("Photo was not found in storage.")
         self.worker.handle_message(self.channel, 42, self.properties, self.body)
         self.channel.basic_publish.assert_called_once()
+        publication = self.channel.basic_publish.call_args.kwargs
+        self.assertEqual("test.results", publication["routing_key"])
+        self.assertEqual("Failed", json.loads(publication["body"])["status"])
         self.channel.basic_ack.assert_called_once_with(delivery_tag=42)
 
     def test_storage_io_failure_leaves_message_unacknowledged(self):
@@ -156,6 +171,20 @@ class AcknowledgementTests(unittest.TestCase):
             self.worker.handle_message(self.channel, 42, self.properties, self.body)
         self.channel.basic_ack.assert_not_called()
         self.channel.basic_publish.assert_not_called()
+
+    def test_failed_result_publication_does_not_ack_original(self):
+        self.channel.basic_publish.side_effect = pika.exceptions.NackError([])
+        with self.assertRaises(pika.exceptions.NackError):
+            self.worker.handle_message(self.channel, 42, self.properties, self.body)
+        self.channel.basic_ack.assert_not_called()
+
+    def test_photo_without_codes_is_not_recognized_with_an_empty_list(self):
+        self.recognizer.recognize.return_value = []
+        self.worker.handle_message(self.channel, 42, self.properties, self.body)
+        result = json.loads(self.channel.basic_publish.call_args.kwargs["body"])
+        self.assertEqual("NotRecognized", result["status"])
+        self.assertEqual([], result["codes"])
+        self.assertIsNone(result["error"])
 
     def test_worker_recovers_after_connection_failure(self):
         stop = Event()

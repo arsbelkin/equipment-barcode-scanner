@@ -1,8 +1,10 @@
+using System.Text.Json;
 using EquipmentScanner.Application.Configurations;
 using EquipmentScanner.Application.Exceptions;
 using EquipmentScanner.Application.Repositories.Interfaces;
 using EquipmentScanner.Application.Services.Interfaces;
 using EquipmentScanner.Application.TransferModels.Scan;
+using EquipmentScanner.Application.TransferModels.Recognition;
 using EquipmentScanner.Domain.Enums;
 using EquipmentScanner.Domain.Models;
 
@@ -10,6 +12,7 @@ namespace EquipmentScanner.Application.Services;
 
 public class ScanService : IScanService
 {
+    private static readonly JsonSerializerOptions SerializerOptions = new(JsonSerializerDefaults.Web);
     private readonly IScanRepository _scanRepository;
     private readonly IUserRepository _userRepository;
     private readonly IPhotoStorage _photoStorage;
@@ -82,6 +85,13 @@ public class ScanService : IScanService
         return GetScanInfo(scan);
     }
 
+    public async Task<List<ScanInfoDTO>> GetScansAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        await CheckUserAsync(userId, cancellationToken);
+        var scans = await _scanRepository.GetScansByUserIdAsync(userId, cancellationToken);
+        return scans.Select(GetScanInfo).ToList();
+    }
+
     public async Task<ScanInfoDTO> GetScanInfoAsync(
         Guid userId, Guid scanId, CancellationToken cancellationToken)
     {
@@ -147,7 +157,10 @@ public class ScanService : IScanService
             ContentType = scan.ContentType,
             Size = scan.Size,
             CreatedTime = scan.CreatedTime,
-            Status = scan.Status
+            Status = scan.Status,
+            Codes = JsonSerializer.Deserialize<List<RecognizedCodeDTO>>(scan.CodesJson, SerializerOptions) ?? [],
+            Error = scan.Error,
+            CompletedTime = scan.CompletedTime
         };
     }
 }

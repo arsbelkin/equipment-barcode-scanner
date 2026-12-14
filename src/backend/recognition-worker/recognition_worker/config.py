@@ -32,6 +32,7 @@ class Settings:
     virtual_host: str
     request_queue: str
     failed_queue: str
+    result_queue: str
     photos_root: Path
     reconnect_delay_seconds: int
     log_level: str
@@ -40,11 +41,13 @@ class Settings:
     def from_environment(cls) -> "Settings":
         request_queue = os.environ.get("RABBITMQ_REQUEST_QUEUE", "recognition.requests")
         failed_queue = os.environ.get("RABBITMQ_FAILED_QUEUE", request_queue + ".failed")
-        for name, queue in (("RABBITMQ_REQUEST_QUEUE", request_queue), ("RABBITMQ_FAILED_QUEUE", failed_queue)):
+        result_queue = os.environ.get("RABBITMQ_RESULT_QUEUE", "recognition.results")
+        for name, queue in (("RABBITMQ_REQUEST_QUEUE", request_queue), ("RABBITMQ_FAILED_QUEUE", failed_queue),
+                            ("RABBITMQ_RESULT_QUEUE", result_queue)):
             if not queue.strip() or len(queue.encode("utf-8")) > 255 or queue.startswith("amq."):
                 raise ValueError(f"{name} must be a non-empty application queue name of at most 255 bytes.")
-        if request_queue == failed_queue:
-            raise ValueError("Request and failed queues must be different.")
+        if len({request_queue, failed_queue, result_queue}) != 3:
+            raise ValueError("Request, failed and result queues must be different.")
 
         log_level = os.environ.get("LOG_LEVEL", "INFO").upper()
         if log_level not in {"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"}:
@@ -62,6 +65,7 @@ class Settings:
             virtual_host=os.environ.get("RABBITMQ_VHOST", "/"),
             request_queue=request_queue,
             failed_queue=failed_queue,
+            result_queue=result_queue,
             photos_root=root.resolve(),
             reconnect_delay_seconds=positive_integer("RECONNECT_DELAY_SECONDS", 5),
             log_level=log_level,
