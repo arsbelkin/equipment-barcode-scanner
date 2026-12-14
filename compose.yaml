@@ -39,6 +39,29 @@ services:
       retries: 10
       start_period: 20s
 
+  recognition-worker:
+    build:
+      context: ./src/backend/recognition-worker
+    profiles: [recognition]
+    restart: unless-stopped
+    init: true
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: ${RABBITMQ_USER:?Set RABBITMQ_USER in .env}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
+      RABBITMQ_VHOST: /
+      RABBITMQ_REQUEST_QUEUE: recognition.requests
+      RABBITMQ_FAILED_QUEUE: recognition.requests.failed
+      PHOTOS_ROOT: /app/photos
+      RECONNECT_DELAY_SECONDS: 5
+      LOG_LEVEL: INFO
+    volumes:
+      - ./src/backend/api/Storage/Photos:/app/photos:ro
+
 volumes:
   postgres_data:
   rabbitmq_data:

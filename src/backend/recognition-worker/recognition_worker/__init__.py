@@ -1,0 +1,1 @@
+"""Equipment photo inspection worker."""
