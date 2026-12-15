@@ -13,7 +13,6 @@
 @if (scan(); as item) {
   <div class="page-heading detail-heading">
     <div>
-      <span class="eyebrow">РЕЗУЛЬТАТ СКАНИРОВАНИЯ</span>
       <h1>{{ item.name }}</h1>
       <p>
         {{ item.createdTime | date: 'd MMMM yyyy, HH:mm' }} <span class="text-separator">/</span>
@@ -86,28 +85,12 @@
           <h3>
             {{ item.status === 'Uploaded' ? 'Фотография загружена' : 'Распознаём маркировку' }}
           </h3>
-          <p class="muted">
-            {{
-              item.status === 'Uploaded'
-                ? 'Задача ожидает отправки на распознавание.'
-                : 'Ищем QR- и штрихкоды на фотографии.'
-            }}
-            Результат появится здесь автоматически.
-          </p>
-          <div class="processing-note">
-            <span class="spinner"></span> Можно оставить страницу открытой
-          </div>
+          <p class="muted">Результат появится автоматически.</p>
         } @else if (item.status === 'NotRecognized') {
           <span class="result-symbol warning"><app-icon name="scan" /></span>
           <h3>Код не распознан</h3>
-          <p class="muted">На фотографии не удалось прочитать QR- или штрихкод.</p>
           <div class="tip-box">
-            <strong>Попробуйте другую фотографию</strong>
-            <ul>
-              <li>Снимите маркировку крупнее и без бликов.</li>
-              <li>Убедитесь, что код целиком попадает в кадр.</li>
-              <li>Проверьте резкость и освещение.</li>
-            </ul>
+            <p>Снимите код целиком и без бликов. Проверьте резкость.</p>
           </div>
           <a class="button secondary" routerLink="/scans" fragment="upload"
             ><app-icon name="upload" /> Загрузить другую фотографию</a
@@ -129,7 +112,7 @@
             <span class="result-symbol success"><app-icon name="check" /></span>
             <div>
               <h3>Маркировка распознана</h3>
-              <p class="muted">Найдено кодов: {{ item.codes.length }}</p>
+              <p class="muted">Кодов: {{ item.codes.length }}</p>
             </div>
           </div>
           <div class="recognized-codes">
@@ -147,9 +130,7 @@
                 </div>
                 <code class="decoded-text">{{ code.text }}</code>
                 @if (code.equipmentId) {
-                  <div class="match-note">
-                    <app-icon name="check" /> Найдено в каталоге оборудования
-                  </div>
+                  <div class="match-note"><app-icon name="check" /> Найдено в каталоге</div>
                   <a
                     class="button primary full-width"
                     [routerLink]="['/equipment', code.equipmentId]"
@@ -159,10 +140,7 @@
                 } @else {
                   <div class="unknown-code">
                     <app-icon name="box" />
-                    <p>
-                      Код распознан, но на момент сканирования оборудование с таким кодом не было
-                      найдено в каталоге.
-                    </p>
+                    <p>При сканировании код отсутствовал в каталоге.</p>
                   </div>
                   @if (auth.user()?.isAdmin) {
                     <a

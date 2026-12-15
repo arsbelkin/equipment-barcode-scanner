@@ -214,7 +214,7 @@ test('catalog searches locally and combines server filters, including after relo
   await expect(page.getByRole('link', { name: /^Учебный насос/ })).toBeVisible();
   await page.getByLabel('Название или код').fill('eq-0001');
   await expect(page.getByRole('link', { name: /^Учебный двигатель/ })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Сбросить', exact: true }).click();
+  await page.getByRole('button', { name: 'Сбросить фильтры', exact: true }).click();
   await page.getByLabel('Тип оборудования').selectOption(pumpId);
   await page.getByLabel('Объект добычи').selectOption(siteId);
   await expect(page).toHaveURL(new RegExp(`productionObjectId=${siteId}`));

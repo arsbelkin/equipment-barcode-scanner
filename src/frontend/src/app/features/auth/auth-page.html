@@ -2,15 +2,7 @@
   <section class="auth-main">
     <a class="auth-brand" routerLink="/login" aria-label="Equipment Scanner"><app-brand /></a>
     <div class="auth-form-wrap">
-      <span class="eyebrow">ОБОРУДОВАНИЕ ПОД КОНТРОЛЕМ</span>
       <h1>{{ register ? 'Создайте аккаунт' : 'С возвращением' }}</h1>
-      <p class="auth-intro">
-        {{
-          register
-            ? 'Ваше пространство для сканирования маркировки и поиска оборудования.'
-            : 'Войдите, чтобы продолжить работу со сканированиями.'
-        }}
-      </p>
       @if (expired) {
         <div class="notice" role="status">
           Сессия завершилась. Войдите ещё раз, чтобы продолжить.
@@ -46,7 +38,6 @@
               [type]="showPassword() ? 'text' : 'password'"
               formControlName="password"
               [autocomplete]="register ? 'new-password' : 'current-password'"
-              placeholder="Введите пароль"
               maxlength="128"
               [attr.aria-invalid]="form.controls.password.touched && form.controls.password.invalid"
             /><button
@@ -71,7 +62,6 @@
               [type]="showPassword() ? 'text' : 'password'"
               formControlName="password2"
               autocomplete="new-password"
-              placeholder="Введите пароль ещё раз"
               maxlength="128"
               [attr.aria-invalid]="
                 form.controls.password2.touched &&
@@ -94,48 +84,10 @@
         </button>
       </form>
       <p class="auth-switch">
-        {{ register ? 'Уже есть аккаунт?' : 'Ещё нет аккаунта?' }}
         <a [routerLink]="register ? '/login' : '/register'" [queryParams]="{ returnUrl }">{{
           register ? 'Войти' : 'Зарегистрироваться'
         }}</a>
       </p>
     </div>
-    <p class="auth-footer">Equipment Scanner <span>Для объектов добычи нефти</span></p>
   </section>
-  <aside class="auth-visual" aria-label="О системе">
-    <span class="visual-tag"><span></span> ОТ ФОТОГРАФИИ К ОБОРУДОВАНИЮ</span>
-    <div class="visual-diagram" aria-hidden="true">
-      <svg viewBox="0 0 520 340" class="pipeline-art">
-        <g fill="none" stroke="currentColor" stroke-width="1.5">
-          <path
-            d="M0 245h110v-80h70m160 0h65v80h115M70 245v60h380v-60M180 110h160v145H180zM195 98h130v12H195zM205 78h110v20H205zM220 50h80v28h-80zM205 255v20m110-20v20M225 165h70m-35-35v70"
-          />
-          <circle cx="260" cy="165" r="47" />
-          <circle cx="260" cy="165" r="30" />
-          <path
-            d="m246 151 28 28m-28 0 28-28M40 232v26m-10-26h20m-20 26h20M450 232v26m-10-26h20m-20 26h20M95 165h30m-15-15v30M390 165h30m-15-15v30"
-          />
-        </g>
-      </svg>
-      <div class="visual-scan-frame">
-        <i></i><i></i><i></i><i></i><app-icon name="scan" /><span class="scan-beam"></span>
-      </div>
-      <span class="diagram-label">МАРКИРОВКА ОБОРУДОВАНИЯ</span>
-      <div class="visual-result">
-        <span class="result-check"><app-icon name="check" /></span>
-        <div>
-          <strong>Код → карточка оборудования</strong><span>Тип, объект и характеристики</span>
-        </div>
-        <app-icon name="arrow" />
-      </div>
-    </div>
-    <div class="visual-copy">
-      <span class="eyebrow">ПРОСТО. ТОЧНО. ПО ДЕЛУ.</span>
-      <h2>Каждый код ведёт<br />к оборудованию.</h2>
-      <p>Загрузите фотографию маркировки.<br />Остальное система возьмёт на себя.</p>
-    </div>
-    <div class="visual-bottom">
-      <span>QR · ШТРИХКОДЫ</span><span>ЕДИНОЕ РАБОЧЕЕ ПРОСТРАНСТВО</span>
-    </div>
-  </aside>
 </div>

@@ -12,7 +12,6 @@ import { Icon } from '../shared/icon';
         <a routerLink="/scans" class="sidebar-brand" aria-label="Equipment Scanner — на главную"
           ><app-brand
         /></a>
-        <div class="nav-section-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
         <nav aria-label="Основная навигация">
           <a routerLink="/scans" routerLinkActive="active" class="nav-link"
             ><app-icon name="scan" /> Сканирования <app-icon name="chevron"
@@ -30,16 +29,9 @@ import { Icon } from '../shared/icon';
             >
           }
         </nav>
-        <div class="sidebar-note">
-          <div class="sidebar-note-mark"><app-icon name="box" /></div>
-          <p>Оборудование.<br />Всё начинается с кода.</p>
-          <span>Распознавание маркировки<br />объектов добычи нефти</span>
-        </div>
-        <div class="sidebar-bottom"><span class="small-square"></span> Личный кабинет</div>
       </aside>
       <div class="main-area">
         <header class="topbar">
-          <span class="topbar-label">Система распознавания оборудования</span>
           <div class="user-menu">
             <span class="avatar">{{ auth.user()?.email?.charAt(0)?.toUpperCase() }}</span><span
               class="user-email"
@@ -56,9 +48,6 @@ import { Icon } from '../shared/icon';
           </div>
         </header>
         <main class="workspace" id="main"><router-outlet /></main>
-        <footer class="workspace-footer">
-          <span>Equipment Scanner</span><span>Распознавание. Идентификация. Оборудование.</span>
-        </footer>
       </div>
     </div>`,
   changeDetection: ChangeDetectionStrategy.OnPush,

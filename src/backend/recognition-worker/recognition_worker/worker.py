@@ -47,7 +47,6 @@ class RecognitionWorker:
         )
         with pika.BlockingConnection(parameters) as connection:
             channel = connection.channel()
-            # Keep declaration compatible with the .NET publisher's existing queue.
             channel.queue_declare(queue=self._settings.request_queue, durable=True)
             channel.queue_declare(queue=self._settings.failed_queue, durable=True)
             channel.queue_declare(queue=self._settings.result_queue, durable=True)
@@ -71,8 +70,6 @@ class RecognitionWorker:
         try:
             request = RecognitionRequest.from_message(body, properties.message_id)
         except InvalidJobError as error:
-            # Preserve bad jobs in a separate durable queue before acknowledging them.
-            # Publisher confirms and mandatory routing prevent silent loss here.
             channel.basic_publish(
                 exchange="",
                 routing_key=self._settings.failed_queue,
@@ -98,8 +95,6 @@ class RecognitionWorker:
         except InvalidJobError as error:
             result = {"scanId": str(request.scan_id), "status": "Failed", "codes": [], "error": str(error)}
 
-        # Publisher confirms are enabled on this channel. Only acknowledge the
-        # request once RabbitMQ has accepted the persistent result message.
         channel.basic_publish(
             exchange="",
             routing_key=self._settings.result_queue,

@@ -1,12 +1,9 @@
 <div class="page-heading">
   <div>
-    <span class="eyebrow">РАБОЧАЯ ОБЛАСТЬ</span>
     <h1>Сканирование оборудования</h1>
-    <p>Загрузите маркировку — найдите нужное оборудование.</p>
   </div>
-  <span class="heading-mark"><app-icon name="scan" /> QR и штрихкоды</span>
 </div>
-<div class="upload-grid" id="upload">
+<div class="upload-section" id="upload">
   <section class="card upload-card" aria-labelledby="upload-title">
     <div class="section-heading">
       <div class="section-title">
@@ -39,9 +36,7 @@
           <div class="selected-file">
             <app-icon name="file" />
             <div>
-              <strong>{{ selected.name }}</strong><span
-                >{{ fileSize(selected.size) }} · готово к загрузке</span
-              >
+              <strong>{{ selected.name }}</strong><span>{{ fileSize(selected.size) }}</span>
             </div>
             <button
               class="icon-button"
@@ -56,8 +51,7 @@
         </div>
       } @else {
         <div class="upload-symbol"><app-icon name="upload" /></div>
-        <h3>Перетащите фотографию сюда</h3>
-        <p>или выберите файл на устройстве</p>
+        <h3>Перетащите фотографию</h3>
         <button class="button secondary" type="button" (click)="fileInput.click()">
           Выбрать фотографию
         </button>
@@ -69,7 +63,6 @@
       </div>
     }
     <div class="upload-actions">
-      <p><app-icon name="scan" /> Маркировка должна быть хорошо видна</p>
       <button
         class="button primary"
         type="button"
@@ -84,38 +77,6 @@
       </button>
     </div>
   </section>
-  <aside class="how-it-works">
-    <div class="how-heading">
-      <span class="eyebrow">КАК ЭТО РАБОТАЕТ</span><app-icon name="scan" />
-    </div>
-    <h2>Одна фотография.<br />Вся информация.</h2>
-    <ol class="process-list">
-      <li>
-        <span>1</span>
-        <div>
-          <strong>Загрузите маркировку</strong>
-          <p>Фотографию QR- или штрихкода.</p>
-        </div>
-      </li>
-      <li>
-        <span>2</span>
-        <div>
-          <strong>Дождитесь распознавания</strong>
-          <p>Статус обновится автоматически.</p>
-        </div>
-      </li>
-      <li>
-        <span>3</span>
-        <div>
-          <strong>Откройте оборудование</strong>
-          <p>Объект, тип и характеристики.</p>
-        </div>
-      </li>
-    </ol>
-    <div class="how-footer">
-      <app-icon name="box" /><span>От кода — к точной карточке</span><app-icon name="arrow" />
-    </div>
-  </aside>
 </div>
 <section class="card history-card" aria-labelledby="history-title">
   <div class="section-heading history-heading">
@@ -166,9 +127,6 @@
     <div class="empty-state">
       <span class="empty-icon"><app-icon name="scan" /></span>
       <h3>Здесь появятся ваши сканирования</h3>
-      <p>
-        Загрузите первую фотографию маркировки.<br />Результаты сохранятся в вашем личном архиве.
-      </p>
     </div>
   } @else if (scans().length) {
     <div class="table-scroll">
@@ -223,9 +181,7 @@
     <div class="history-bottom">
       <span>Показано {{ filtered().length }} из {{ scans().length }}</span>
       @if (processingCount()) {
-        <span><span class="live-dot"></span> Есть задачи в обработке · автообновление</span>
-      } @else {
-        <span>Ваши фотографии и результаты</span>
+        <span><span class="live-dot"></span> Автообновление</span>
       }
     </div>
   }

@@ -1,14 +1,6 @@
 <div class="page-heading">
   <div>
-    <span class="eyebrow">СПРАВОЧНИКИ</span>
     <h1>{{ title }}</h1>
-    <p>
-      {{
-        isTypes
-          ? 'Классификация оборудования и названия типов.'
-          : 'Площадки, станции и другие объекты добычи нефти.'
-      }}
-    </p>
   </div>
   <button class="button primary" type="button" (click)="edit()" [disabled]="loading() || !!error()">
     <app-icon name="box" /> {{ isTypes ? 'Добавить тип' : 'Добавить объект' }}
@@ -111,13 +103,9 @@
     <div class="empty-state">
       <span class="empty-icon"><app-icon name="box" /></span>
       <h3>{{ search() ? 'Ничего не найдено' : 'В справочнике пока нет записей' }}</h3>
-      <p>
-        {{
-          search()
-            ? 'Попробуйте другое название или код.'
-            : 'Добавьте первую запись, чтобы использовать её в карточках оборудования.'
-        }}
-      </p>
+      @if (search()) {
+        <p>Попробуйте другое название или код.</p>
+      }
     </div>
   }
 </section>
@@ -129,7 +117,6 @@
 >
   <div class="dialog-header">
     <div>
-      <span class="eyebrow">{{ isTypes ? 'ТИП ОБОРУДОВАНИЯ' : 'ОБЪЕКТ ДОБЫЧИ' }}</span>
       <h2 id="editor-title">
         {{
           editing() ? 'Редактирование' : isTypes ? 'Новый тип оборудования' : 'Новый объект добычи'
@@ -161,7 +148,7 @@
             label="Латинские буквы, цифры, дефис, точка или подчёркивание."
           />
           @if (form.controls.code.disabled) {
-            <span class="field-hint">Код типа используется оборудованием и не меняется.</span>
+            <span class="field-hint">Код используется оборудованием.</span>
           }
         </div>
         <div class="field">

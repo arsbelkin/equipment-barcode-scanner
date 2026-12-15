@@ -6,9 +6,7 @@
 >
 <div class="page-heading">
   <div>
-    <span class="eyebrow">КАТАЛОГ ОБОРУДОВАНИЯ</span>
     <h1>{{ id ? 'Редактирование оборудования' : 'Новое оборудование' }}</h1>
-    <p>Укажите маркировку, объект добычи и характеристики.</p>
   </div>
 </div>
 @if (loading()) {
@@ -28,10 +26,7 @@
     </div>
   }
   @if (prefilledCode) {
-    <div class="notice" role="status">
-      <app-icon name="scan" /> Код маркировки взят из результата сканирования. Проверьте его и
-      заполните карточку.
-    </div>
+    <div class="notice" role="status"><app-icon name="scan" /> Код из сканирования.</div>
   }
   <form (ngSubmit)="submit()" [formGroup]="form" class="catalog-form" novalidate>
     <fieldset [disabled]="saving()">
@@ -91,7 +86,6 @@
             <span class="step-number">02</span>
             <h2>Общие сведения</h2>
           </div>
-          <span class="subtle">Необязательно</span>
         </div>
         <div class="form-grid">
           <div class="field">
@@ -140,9 +134,7 @@
           </div>
         </div>
         @if (!typeCode()) {
-          <div class="empty-parameters form-padding">
-            Выберите тип оборудования, чтобы заполнить характеристики.
-          </div>
+          <div class="empty-parameters form-padding">Выберите тип оборудования.</div>
         } @else if (fields().length) {
           <div class="form-grid" [formGroup]="knownParameters">
             @for (field of fields(); track field.key) {
@@ -177,7 +169,6 @@
           }
         } @else {
           <div class="custom-parameters form-padding">
-            <p class="muted">Добавьте характеристики, которые описывают этот тип оборудования.</p>
             @for (row of customParameters.controls; track row; let index = $index) {
               <div class="custom-parameter-row" [formGroup]="row">
                 <div class="field">

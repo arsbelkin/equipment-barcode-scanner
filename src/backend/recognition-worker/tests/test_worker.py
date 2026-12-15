@@ -99,7 +99,6 @@ class PhotoInspectorTests(unittest.TestCase):
                 PhotoInspector(root).inspect(request)
 
     def test_resolved_paths_outside_storage_are_rejected(self):
-        # Also checks the inspector when called directly, outside JSON parsing.
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             photos = root / "photos"

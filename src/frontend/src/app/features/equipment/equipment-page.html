@@ -15,9 +15,7 @@
 @if (equipment(); as item) {
   <div class="page-heading">
     <div>
-      <span class="eyebrow">КАТАЛОГ ОБОРУДОВАНИЯ</span>
       <h1>Карточка оборудования</h1>
-      <p>Информация об объекте, маркировке и характеристиках.</p>
     </div>
     <div class="heading-actions">
       @if (auth.user()?.isAdmin) {
@@ -34,8 +32,6 @@
         >
           <app-icon name="trash" />
         </button>
-      } @else {
-        <span class="heading-mark"><app-icon name="box" /> {{ item.equipmentType.name }}</span>
       }
     </div>
   </div>
@@ -44,12 +40,6 @@
     <div class="equipment-hero-text">
       <span class="eyebrow">{{ item.equipmentType.name }}</span>
       <h2>{{ item.name }}</h2>
-      <p>
-        {{ item.manufacturer || 'Изготовитель не указан' }}
-        @if (item.model) {
-          <span class="text-separator">/</span> {{ item.model }}
-        }
-      </p>
     </div>
     <div class="equipment-code">
       <span>КОД МАРКИРОВКИ</span><code>{{ item.code }}</code>
@@ -118,7 +108,6 @@
         <h2>Технические характеристики</h2>
         <span class="count-pill">{{ parameters(item).length }}</span>
       </div>
-      <span class="subtle">{{ item.equipmentType.name }}</span>
     </div>
     <dl class="parameter-grid">
       @for (parameter of parameters(item); track parameter.name) {

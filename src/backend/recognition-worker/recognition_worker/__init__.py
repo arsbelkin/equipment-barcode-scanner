@@ -1,1 +1,0 @@
-"""Equipment barcode recognition worker."""

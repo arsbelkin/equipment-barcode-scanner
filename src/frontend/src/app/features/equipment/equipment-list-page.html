@@ -1,8 +1,6 @@
 <div class="page-heading">
   <div>
-    <span class="eyebrow">КАТАЛОГ</span>
     <h1>Оборудование</h1>
-    <p>Маркировка, объекты добычи и технические характеристики.</p>
   </div>
   @if (auth.user()?.isAdmin) {
     <a class="button primary" routerLink="/equipment/new"
@@ -55,8 +53,7 @@
   </div>
   @if (query() || typeId() || objectId()) {
     <div class="active-filters">
-      <span>Применены фильтры</span
-      ><button class="inline-link" type="button" (click)="reset()">Сбросить</button>
+      <button class="inline-link" type="button" (click)="reset()">Сбросить фильтры</button>
     </div>
   }
   @if (error()) {
@@ -112,8 +109,7 @@
       </table>
     </div>
     <div class="history-bottom">
-      <span>Показано {{ filtered().length }} из {{ items().length }}</span
-      ><span>Информация из каталога оборудования</span>
+      <span>Показано {{ filtered().length }} из {{ items().length }}</span>
     </div>
   } @else if (!error()) {
     <div class="empty-state">
@@ -121,13 +117,9 @@
       <h3>
         {{ query() || typeId() || objectId() ? 'Оборудование не найдено' : 'Каталог пока пуст' }}
       </h3>
-      <p>
-        {{
-          query() || typeId() || objectId()
-            ? 'Измените запрос или сбросьте фильтры.'
-            : 'Добавленное оборудование появится здесь.'
-        }}
-      </p>
+      @if (query() || typeId() || objectId()) {
+        <p>Измените запрос или сбросьте фильтры.</p>
+      }
     </div>
   }
 </section>

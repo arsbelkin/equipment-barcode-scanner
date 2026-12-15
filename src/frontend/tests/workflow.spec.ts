@@ -209,11 +209,7 @@ test('unreadable code and unknown equipment are different states', async ({ page
   state.scan = { ...scan(), codes: [{ text: 'UNKNOWN', format: 'QRCode', equipmentId: null }] };
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Маркировка распознана' })).toBeVisible();
-  await expect(
-    page.getByText(
-      'Код распознан, но на момент сканирования оборудование с таким кодом не было найдено в каталоге.',
-    ),
-  ).toBeVisible();
+  await expect(page.getByText('При сканировании код отсутствовал в каталоге.')).toBeVisible();
 });
 
 test('rename and delete use API and update history', async ({ page }) => {
