@@ -1,15 +1,14 @@
-using System.Text.Json;
 using EquipmentScanner.Application.Exceptions;
 using EquipmentScanner.Application.Repositories.Interfaces;
 using EquipmentScanner.Application.Services.Interfaces;
 using EquipmentScanner.Application.TransferModels.Recognition;
 using EquipmentScanner.Domain.Enums;
+using EquipmentScanner.Domain.Models;
 
 namespace EquipmentScanner.Application.Services;
 
 public class RecognitionResultService : IRecognitionResultService
 {
-    private static readonly JsonSerializerOptions SerializerOptions = new(JsonSerializerDefaults.Web);
     private readonly IScanRepository _scanRepository;
     private readonly ILogger<RecognitionResultService> _logger;
 
@@ -22,8 +21,8 @@ public class RecognitionResultService : IRecognitionResultService
     public async Task ApplyResultAsync(RecognitionResultDTO result, CancellationToken cancellationToken)
     {
         if (result.ScanId == Guid.Empty || result.Codes == null || result.Codes.Count > 32
-            || result.Codes.Any(code => code == null || code.Text == null || code.Text.Length > 8192
-                || string.IsNullOrWhiteSpace(code.Format) || code.Format.Length > 64))
+            || result.Codes.Any(code => code == null || code.Text == null || code.Text.Length > 8192 || code.Text.Contains('\0')
+                || string.IsNullOrWhiteSpace(code.Format) || code.Format.Length > 64 || code.Format.Contains('\0')))
             throw new InvalidRecognitionResultException();
 
         ScanStatus status;
@@ -39,9 +38,13 @@ public class RecognitionResultService : IRecognitionResultService
         else
             throw new InvalidRecognitionResultException();
 
-        var codesJson = JsonSerializer.Serialize(result.Codes, SerializerOptions);
+        var codes = result.Codes.Select((code, position) => new ScanCode
+        {
+            Id = Guid.NewGuid(), ScanRequestId = result.ScanId, Position = position,
+            Text = code.Text, Format = code.Format
+        }).ToList();
         var saved = await _scanRepository.SaveRecognitionResultAsync(
-            result.ScanId, status, codesJson, result.Error, cancellationToken);
+            result.ScanId, status, codes, result.Error, cancellationToken);
         if (saved)
             _logger.LogInformation("Сохранён результат распознавания {ScanId}: {Status}", result.ScanId, status);
         else

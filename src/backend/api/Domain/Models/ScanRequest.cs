@@ -12,7 +12,7 @@ public class ScanRequest
     public long Size { get; set; }
     public DateTime CreatedTime { get; set; }
     public ScanStatus Status { get; set; }
-    public string CodesJson { get; set; } = "[]";
+    public List<ScanCode> Codes { get; set; } = [];
     public string? Error { get; set; }
     public DateTime? CompletedTime { get; set; }
 }

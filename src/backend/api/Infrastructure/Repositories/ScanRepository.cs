@@ -24,6 +24,7 @@ public class ScanRepository : IScanRepository
     public async Task<List<ScanRequest>> GetScansByUserIdAsync(Guid userId, CancellationToken cancellationToken)
     {
         var scans = await _dbContext.ScanRequests.AsNoTracking()
+            .Include(scan => scan.Codes)
             .Where(scan => scan.UserId == userId)
             .OrderByDescending(scan => scan.CreatedTime)
             .ThenByDescending(scan => scan.Id)
@@ -35,6 +36,7 @@ public class ScanRepository : IScanRepository
         Guid scanId, Guid userId, CancellationToken cancellationToken)
     {
         var scan = await _dbContext.ScanRequests.AsNoTracking()
+            .Include(scan => scan.Codes)
             .SingleOrDefaultAsync(scan => scan.Id == scanId && scan.UserId == userId, cancellationToken);
         return scan;
     }
@@ -50,17 +52,33 @@ public class ScanRepository : IScanRepository
         return scans;
     }
 
-    public async Task<bool> SaveRecognitionResultAsync(Guid scanId, ScanStatus status, string codesJson,
+    public async Task<bool> SaveRecognitionResultAsync(Guid scanId, ScanStatus status, IReadOnlyList<ScanCode> codes,
         string? error, CancellationToken cancellationToken)
     {
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
         var updated = await _dbContext.ScanRequests
             .Where(scan => scan.Id == scanId && (scan.Status == ScanStatus.Uploaded || scan.Status == ScanStatus.Queued))
             .ExecuteUpdateAsync(setters => setters
                 .SetProperty(scan => scan.Status, status)
-                .SetProperty(scan => scan.CodesJson, codesJson)
                 .SetProperty(scan => scan.Error, error)
                 .SetProperty(scan => scan.CompletedTime, DateTime.UtcNow), cancellationToken);
-        return updated == 1;
+        if (updated == 0)
+            return false;
+
+        var texts = codes.Select(code => code.Text).Distinct().ToArray();
+        var equipmentIds = await _dbContext.Equipment.AsNoTracking()
+            .Where(equipment => texts.Contains(equipment.Code))
+            .ToDictionaryAsync(equipment => equipment.Code, equipment => equipment.Id, cancellationToken);
+        foreach (var code in codes)
+        {
+            code.ScanRequestId = scanId;
+            code.EquipmentId = equipmentIds.TryGetValue(code.Text, out var equipmentId) ? equipmentId : null;
+        }
+
+        _dbContext.ScanCodes.AddRange(codes);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return true;
     }
 
     public async Task MarkScanAsQueuedAsync(Guid scanId, CancellationToken cancellationToken)

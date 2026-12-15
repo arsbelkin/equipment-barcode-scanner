@@ -1,10 +1,8 @@
-using System.Text.Json;
 using EquipmentScanner.Application.Configurations;
 using EquipmentScanner.Application.Exceptions;
 using EquipmentScanner.Application.Repositories.Interfaces;
 using EquipmentScanner.Application.Services.Interfaces;
 using EquipmentScanner.Application.TransferModels.Scan;
-using EquipmentScanner.Application.TransferModels.Recognition;
 using EquipmentScanner.Domain.Enums;
 using EquipmentScanner.Domain.Models;
 
@@ -12,7 +10,6 @@ namespace EquipmentScanner.Application.Services;
 
 public class ScanService : IScanService
 {
-    private static readonly JsonSerializerOptions SerializerOptions = new(JsonSerializerDefaults.Web);
     private readonly IScanRepository _scanRepository;
     private readonly IUserRepository _userRepository;
     private readonly IPhotoStorage _photoStorage;
@@ -158,7 +155,10 @@ public class ScanService : IScanService
             Size = scan.Size,
             CreatedTime = scan.CreatedTime,
             Status = scan.Status,
-            Codes = JsonSerializer.Deserialize<List<RecognizedCodeDTO>>(scan.CodesJson, SerializerOptions) ?? [],
+            Codes = scan.Codes.OrderBy(code => code.Position).Select(code => new ScanCodeInfoDTO
+            {
+                Text = code.Text, Format = code.Format, EquipmentId = code.EquipmentId
+            }).ToList(),
             Error = scan.Error,
             CompletedTime = scan.CompletedTime
         };

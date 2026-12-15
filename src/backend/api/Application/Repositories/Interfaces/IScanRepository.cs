@@ -10,6 +10,6 @@ public interface IScanRepository
     Task<ScanRequest?> GetScanByIdAsync(Guid scanId, Guid userId, CancellationToken cancellationToken);
     Task<List<ScanRequest>> GetPendingScansAsync(int limit, CancellationToken cancellationToken);
     Task MarkScanAsQueuedAsync(Guid scanId, CancellationToken cancellationToken);
-    Task<bool> SaveRecognitionResultAsync(Guid scanId, ScanStatus status, string codesJson, string? error,
+    Task<bool> SaveRecognitionResultAsync(Guid scanId, ScanStatus status, IReadOnlyList<ScanCode> codes, string? error,
         CancellationToken cancellationToken);
 }
