@@ -8,4 +8,6 @@ public interface IScanService
     Task<List<ScanInfoDTO>> GetScansAsync(Guid userId, CancellationToken cancellationToken);
     Task<ScanInfoDTO> GetScanInfoAsync(Guid userId, Guid scanId, CancellationToken cancellationToken);
     Task<ScanPhotoDTO> GetScanPhotoAsync(Guid userId, Guid scanId, CancellationToken cancellationToken);
+    Task<ScanInfoDTO> UpdateScanAsync(Guid userId, Guid scanId, ScanUpdateDTO dto, CancellationToken cancellationToken);
+    Task DeleteScanAsync(Guid userId, Guid scanId, CancellationToken cancellationToken);
 }

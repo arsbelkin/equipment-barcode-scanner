@@ -41,6 +41,22 @@ public class ScanRepository : IScanRepository
         return scan;
     }
 
+    public async Task<bool> UpdateScanNameAsync(Guid scanId, Guid userId, string name, CancellationToken cancellationToken)
+    {
+        var updated = await _dbContext.ScanRequests
+            .Where(scan => scan.Id == scanId && scan.UserId == userId)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(scan => scan.Name, name), cancellationToken);
+        return updated > 0;
+    }
+
+    public async Task<bool> DeleteScanAsync(Guid scanId, Guid userId, CancellationToken cancellationToken)
+    {
+        var deleted = await _dbContext.ScanRequests
+            .Where(scan => scan.Id == scanId && scan.UserId == userId)
+            .ExecuteDeleteAsync(cancellationToken);
+        return deleted > 0;
+    }
+
     public async Task<List<ScanRequest>> GetPendingScansAsync(int limit, CancellationToken cancellationToken)
     {
         var scans = await _dbContext.ScanRequests.AsNoTracking()

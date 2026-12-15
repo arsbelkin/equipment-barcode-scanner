@@ -111,6 +111,7 @@ public class EquipmentScannerDbContext : DbContext
             .OnDelete(DeleteBehavior.Restrict);
 
         scanEntity.Property(s => s.Id).HasComment("Id").IsRequired();
+        scanEntity.Property(s => s.Name).HasMaxLength(255).HasComment("Название задачи сканирования").IsRequired();
         scanEntity.Property(s => s.UserId).HasComment("Пользователь, загрузивший фотографию").IsRequired();
         scanEntity.Property(s => s.OriginalFileName).HasMaxLength(255).HasComment("Исходное имя фотографии").IsRequired();
         scanEntity.Property(s => s.StoredFileName).HasMaxLength(40).HasComment("Имя файла в хранилище").IsRequired();

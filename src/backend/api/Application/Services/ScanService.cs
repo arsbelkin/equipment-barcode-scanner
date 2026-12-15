@@ -48,6 +48,7 @@ public class ScanService : IScanService
         {
             Id = Guid.NewGuid(),
             UserId = userId,
+            Name = originalFileName,
             OriginalFileName = originalFileName,
             StoredFileName = Guid.NewGuid().ToString("N") + (contentType == "image/png" ? ".png" : ".jpg"),
             ContentType = contentType,
@@ -107,6 +108,39 @@ public class ScanService : IScanService
         };
     }
 
+    public async Task<ScanInfoDTO> UpdateScanAsync(
+        Guid userId, Guid scanId, ScanUpdateDTO dto, CancellationToken cancellationToken)
+    {
+        await CheckUserAsync(userId, cancellationToken);
+        var name = dto.Name?.Trim();
+        if (string.IsNullOrEmpty(name) || name.Length > 255 || name.Any(char.IsControl))
+            throw new InvalidScanNameException();
+
+        if (!await _scanRepository.UpdateScanNameAsync(scanId, userId, name, cancellationToken))
+            throw new NotValidScanException();
+
+        var scan = await _scanRepository.GetScanByIdAsync(scanId, userId, cancellationToken)
+            ?? throw new NotValidScanException();
+        return GetScanInfo(scan);
+    }
+
+    public async Task DeleteScanAsync(Guid userId, Guid scanId, CancellationToken cancellationToken)
+    {
+        var scan = await GetUserScanAsync(userId, scanId, cancellationToken);
+        if (!await _scanRepository.DeleteScanAsync(scanId, userId, cancellationToken))
+            throw new NotValidScanException();
+
+        // Remove the database record first so a late worker result cannot recreate its codes.
+        try
+        {
+            _photoStorage.DeletePhoto(scan.StoredFileName);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            _logger.LogError(exception, "Не удалось удалить фотографию удалённой задачи {ScanId}", scan.Id);
+        }
+    }
+
     private async Task CheckUserAsync(Guid userId, CancellationToken cancellationToken)
     {
         var user = await _userRepository.GetUserByIdAsync(userId, cancellationToken);
@@ -150,6 +184,7 @@ public class ScanService : IScanService
         return new ScanInfoDTO
         {
             Id = scan.Id,
+            Name = scan.Name,
             OriginalFileName = scan.OriginalFileName,
             ContentType = scan.ContentType,
             Size = scan.Size,

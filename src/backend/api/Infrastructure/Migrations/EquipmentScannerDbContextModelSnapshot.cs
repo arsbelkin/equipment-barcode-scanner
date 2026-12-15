@@ -416,6 +416,12 @@ namespace EquipmentScanner.Infrastructure.Migrations
                         .HasColumnType("character varying(500)")
                         .HasComment("Ошибка распознавания");
 
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasComment("Название задачи сканирования");
+
                     b.Property<string>("OriginalFileName")
                         .IsRequired()
                         .HasMaxLength(255)

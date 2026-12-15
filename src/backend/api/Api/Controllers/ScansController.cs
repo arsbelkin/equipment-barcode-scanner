@@ -68,6 +68,30 @@ public class ScansController : ControllerBase
         return File(photo.Content, photo.ContentType);
     }
 
+    [HttpPatch("{scanId:guid}")]
+    [Consumes("application/json")]
+    [RequestSizeLimit(16 * 1024)]
+    [ProducesResponseType<ScanInfoDTO>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ScanInfoDTO>> Update(
+        Guid scanId, ScanUpdateDTO dto, CancellationToken cancellationToken)
+    {
+        var scan = await _scanService.UpdateScanAsync(GetUserId(), scanId, dto, cancellationToken);
+        return Ok(scan);
+    }
+
+    [HttpDelete("{scanId:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Delete(Guid scanId, CancellationToken cancellationToken)
+    {
+        await _scanService.DeleteScanAsync(GetUserId(), scanId, cancellationToken);
+        return NoContent();
+    }
+
     private Guid GetUserId()
     {
         var subject = User.FindFirstValue(JwtRegisteredClaimNames.Sub);

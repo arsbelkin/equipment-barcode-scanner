@@ -53,7 +53,7 @@ public class LocalPhotoStorage : IPhotoStorage
         var path = GetPhotoPath(storedFileName);
         try
         {
-            return new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read,
+            return new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete,
                 81920, FileOptions.Asynchronous | FileOptions.SequentialScan);
         }
         catch (FileNotFoundException)

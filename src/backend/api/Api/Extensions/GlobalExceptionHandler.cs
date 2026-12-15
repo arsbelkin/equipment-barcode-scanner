@@ -31,6 +31,9 @@ public class GlobalExceptionHandler : IExceptionHandler
                 LoginException => StatusCodes.Status401Unauthorized,
                 NotValidUserException => StatusCodes.Status401Unauthorized,
                 NotValidScanException => StatusCodes.Status404NotFound,
+                CatalogNotFoundException => StatusCodes.Status404NotFound,
+                CatalogConflictException => StatusCodes.Status409Conflict,
+                CatalogForbiddenException => StatusCodes.Status403Forbidden,
                 PhotoTooLargeException => StatusCodes.Status413PayloadTooLarge,
                 UnsupportedPhotoFormatException => StatusCodes.Status415UnsupportedMediaType,
                 _ => StatusCodes.Status400BadRequest
@@ -64,6 +67,12 @@ public class GlobalExceptionHandler : IExceptionHandler
 
         if (exception is ExistedEmailException)
             problemDetails.Extensions["field"] = "email";
+        if (exception is InvalidScanNameException)
+            problemDetails.Extensions["field"] = "name";
+        if (exception is CatalogConflictException { Field: not null } conflict)
+            problemDetails.Extensions["field"] = conflict.Field;
+        if (exception is InvalidCatalogDataException { Field: not null } invalidData)
+            problemDetails.Extensions["field"] = invalidData.Field;
 
         await httpContext.Response.WriteAsJsonAsync(
             problemDetails, options: null, contentType: "application/problem+json",
