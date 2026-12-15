@@ -1,5 +1,5 @@
-<a class="back-link" [routerLink]="backScan ? ['/scans', backScan] : ['/scans']"
-  ><app-icon name="back" /> {{ backScan ? 'К результату сканирования' : 'К сканированиям' }}</a
+<a class="back-link" [routerLink]="backScan ? ['/scans', backScan] : ['/equipment']"
+  ><app-icon name="back" /> {{ backScan ? 'К результату сканирования' : 'В каталог' }}</a
 >
 @if (loading()) {
   <div class="loading-state card" role="status">
@@ -19,7 +19,25 @@
       <h1>Карточка оборудования</h1>
       <p>Информация об объекте, маркировке и характеристиках.</p>
     </div>
-    <span class="heading-mark"><app-icon name="box" /> {{ item.equipmentType.name }}</span>
+    <div class="heading-actions">
+      @if (auth.user()?.isAdmin) {
+        <a
+          class="button secondary"
+          [routerLink]="['/equipment', item.id, 'edit']"
+          [queryParams]="backScan ? { scan: backScan } : {}"
+          ><app-icon name="edit" /> Редактировать</a
+        ><button
+          type="button"
+          class="icon-button danger-icon"
+          (click)="confirmDelete()"
+          aria-label="Удалить оборудование"
+        >
+          <app-icon name="trash" />
+        </button>
+      } @else {
+        <span class="heading-mark"><app-icon name="box" /> {{ item.equipmentType.name }}</span>
+      }
+    </div>
   </div>
   <section class="card equipment-hero">
     <div class="equipment-symbol"><app-icon name="box" /></div>
@@ -115,4 +133,31 @@
       }
     </dl>
   </section>
+  @if (auth.user()?.isAdmin) {
+    <dialog
+      #deleteDialog
+      class="confirm-dialog"
+      (cancel)="deleting() && $event.preventDefault()"
+      aria-labelledby="delete-equipment-title"
+    >
+      <span class="result-symbol failure"><app-icon name="trash" /></span>
+      <h2 id="delete-equipment-title">Удалить оборудование?</h2>
+      <p>«{{ item.name }}» будет удалено из каталога. История сканирований сохранится.</p>
+      @if (deleteError()) {
+        <div class="notice error-notice" role="alert">{{ deleteError() }}</div>
+      }
+      <div class="dialog-actions">
+        <button
+          type="button"
+          class="button secondary"
+          (click)="deleteDialog.close()"
+          [disabled]="deleting()"
+        >
+          Отмена</button
+        ><button type="button" class="button danger" (click)="delete()" [disabled]="deleting()">
+          {{ deleting() ? 'Удаляем…' : 'Удалить' }}
+        </button>
+      </div>
+    </dialog>
+  }
 }

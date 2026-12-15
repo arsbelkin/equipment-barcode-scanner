@@ -1,0 +1,249 @@
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">СПРАВОЧНИКИ</span>
+    <h1>{{ title }}</h1>
+    <p>
+      {{
+        isTypes
+          ? 'Классификация оборудования и названия типов.'
+          : 'Площадки, станции и другие объекты добычи нефти.'
+      }}
+    </p>
+  </div>
+  <button class="button primary" type="button" (click)="edit()" [disabled]="loading() || !!error()">
+    <app-icon name="box" /> {{ isTypes ? 'Добавить тип' : 'Добавить объект' }}
+  </button>
+</div>
+<section class="card catalog-card">
+  <div class="section-heading">
+    <div class="section-title">
+      <h2>{{ title }}</h2>
+      <span class="count-pill">{{ filtered().length }}</span>
+    </div>
+    <button class="button text-button" type="button" (click)="load()" [disabled]="loading()">
+      <app-icon name="refresh" /> Обновить
+    </button>
+  </div>
+  <div class="directory-tools">
+    <div class="search-input">
+      <app-icon name="search" /><input
+        type="search"
+        aria-label="Поиск в справочнике"
+        placeholder="Поиск по названию или коду"
+        [value]="search()"
+        (input)="search.set($any($event.target).value)"
+      />
+    </div>
+  </div>
+  @if (error()) {
+    <div class="notice error-notice catalog-error" role="alert">
+      {{ error() }}<button class="inline-link" type="button" (click)="load()">Повторить</button>
+    </div>
+  }
+  @if (loading()) {
+    <div class="loading-state" role="status">
+      <span class="spinner"></span> Загружаем справочник…
+    </div>
+  } @else if (!error() && filtered().length) {
+    <div class="table-scroll">
+      <table class="catalog-table directory-table">
+        <thead>
+          <tr>
+            <th>Название и код</th>
+            @if (!isTypes) {
+              <th>Тип и расположение</th>
+            }
+            <th>Оборудование</th>
+            <th><span class="visually-hidden">Действия</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of filtered(); track item.id) {
+            <tr>
+              <td>
+                <strong class="directory-name">{{ item.name }}</strong><code
+                  class="directory-code"
+                  >{{ item.code }}</code
+                >
+              </td>
+              @if (!isTypes) {
+                <td class="catalog-object">
+                  <strong>{{ objectTypeLabel(asObject(item).type) }}</strong><small>{{
+                    asObject(item).location
+                  }}</small>
+                </td>
+              }
+              <td>
+                <a
+                  class="usage-link"
+                  routerLink="/equipment"
+                  [queryParams]="
+                    isTypes ? { equipmentTypeId: item.id } : { productionObjectId: item.id }
+                  "
+                  >{{ usageCount(item.id) }} ед. <app-icon name="arrow"
+                /></a>
+              </td>
+              <td>
+                <div class="row-actions">
+                  <button
+                    class="icon-button"
+                    type="button"
+                    (click)="edit(item)"
+                    [attr.aria-label]="'Редактировать ' + item.name"
+                  >
+                    <app-icon name="edit" /></button
+                  ><button
+                    class="icon-button danger-icon"
+                    type="button"
+                    (click)="confirmDelete(item)"
+                    [attr.aria-label]="'Удалить ' + item.name"
+                  >
+                    <app-icon name="trash" />
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (!error()) {
+    <div class="empty-state">
+      <span class="empty-icon"><app-icon name="box" /></span>
+      <h3>{{ search() ? 'Ничего не найдено' : 'В справочнике пока нет записей' }}</h3>
+      <p>
+        {{
+          search()
+            ? 'Попробуйте другое название или код.'
+            : 'Добавьте первую запись, чтобы использовать её в карточках оборудования.'
+        }}
+      </p>
+    </div>
+  }
+</section>
+<dialog
+  #editor
+  class="editor-dialog"
+  (cancel)="busy() && $event.preventDefault()"
+  aria-labelledby="editor-title"
+>
+  <div class="dialog-header">
+    <div>
+      <span class="eyebrow">{{ isTypes ? 'ТИП ОБОРУДОВАНИЯ' : 'ОБЪЕКТ ДОБЫЧИ' }}</span>
+      <h2 id="editor-title">
+        {{
+          editing() ? 'Редактирование' : isTypes ? 'Новый тип оборудования' : 'Новый объект добычи'
+        }}
+      </h2>
+    </div>
+    <button
+      type="button"
+      class="icon-button"
+      (click)="editor.close()"
+      [disabled]="busy()"
+      aria-label="Закрыть форму"
+    >
+      <app-icon name="close" />
+    </button>
+  </div>
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <fieldset [disabled]="busy()">
+      <div class="form-grid">
+        <div class="field">
+          <label for="directory-code">{{ isTypes ? 'Код типа' : 'Код объекта' }} *</label
+          ><input
+            id="directory-code"
+            formControlName="code"
+            [maxlength]="isTypes ? 32 : 50"
+            [placeholder]="isTypes ? 'VALVE' : 'OP-004'"
+          /><app-field-error
+            [control]="form.controls.code"
+            label="Латинские буквы, цифры, дефис, точка или подчёркивание."
+          />
+          @if (form.controls.code.disabled) {
+            <span class="field-hint">Код типа используется оборудованием и не меняется.</span>
+          }
+        </div>
+        <div class="field">
+          <label for="directory-name">Название *</label
+          ><input
+            id="directory-name"
+            formControlName="name"
+            [maxlength]="isTypes ? 100 : 150"
+          /><app-field-error [control]="form.controls.name" />
+        </div>
+        @if (!isTypes) {
+          <div class="field">
+            <label for="object-type">Вид объекта *</label
+            ><input
+              id="object-type"
+              formControlName="type"
+              list="object-type-options"
+              maxlength="100"
+              placeholder="Кустовая площадка"
+            /><datalist id="object-type-options">
+              <option value="Кустовая площадка"></option>
+              <option value="Дожимная насосная станция"></option></datalist
+            ><app-field-error [control]="form.controls.type" />
+          </div>
+          <div class="field">
+            <label for="object-location">Расположение *</label
+            ><input
+              id="object-location"
+              formControlName="location"
+              maxlength="250"
+            /><app-field-error [control]="form.controls.location" />
+          </div>
+          <div class="field form-wide">
+            <label for="object-description">Описание</label
+            ><input
+              id="object-description"
+              formControlName="description"
+              maxlength="1000"
+            /><app-field-error [control]="form.controls.description" />
+          </div>
+        }
+      </div>
+    </fieldset>
+    @if (actionError()) {
+      <div class="notice error-notice" role="alert">{{ actionError() }}</div>
+    }
+    <div class="dialog-actions">
+      <button class="button secondary" type="button" (click)="editor.close()" [disabled]="busy()">
+        Отмена</button
+      ><button class="button primary" type="submit" [disabled]="busy()">
+        {{ busy() ? 'Сохраняем…' : 'Сохранить' }}
+      </button>
+    </div>
+  </form>
+</dialog>
+<dialog
+  #deleteDialog
+  class="confirm-dialog"
+  (cancel)="busy() && $event.preventDefault()"
+  aria-labelledby="delete-directory-title"
+>
+  <span class="result-symbol failure"><app-icon name="trash" /></span>
+  <h2 id="delete-directory-title">Удалить запись?</h2>
+  <p>«{{ deleting()?.name }}» будет удалена из справочника.</p>
+  @if (deleting() && usageCount(deleting()!.id)) {
+    <p class="deletion-warning">
+      Эта запись используется оборудованием. Для удаления сначала измените связанные карточки.
+    </p>
+  }
+  @if (actionError()) {
+    <div class="notice error-notice" role="alert">{{ actionError() }}</div>
+  }
+  <div class="dialog-actions">
+    <button
+      class="button secondary"
+      type="button"
+      (click)="deleteDialog.close()"
+      [disabled]="busy()"
+    >
+      Отмена</button
+    ><button class="button danger" type="button" (click)="delete()" [disabled]="busy()">
+      {{ busy() ? 'Удаляем…' : 'Удалить' }}
+    </button>
+  </div>
+</dialog>

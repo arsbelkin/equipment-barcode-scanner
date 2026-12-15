@@ -1,0 +1,133 @@
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">КАТАЛОГ</span>
+    <h1>Оборудование</h1>
+    <p>Маркировка, объекты добычи и технические характеристики.</p>
+  </div>
+  @if (auth.user()?.isAdmin) {
+    <a class="button primary" routerLink="/equipment/new"
+      ><app-icon name="box" /> Добавить оборудование</a
+    >
+  }
+</div>
+<section class="card catalog-card" aria-labelledby="catalog-title">
+  <div class="section-heading">
+    <div class="section-title">
+      <h2 id="catalog-title">Каталог оборудования</h2>
+      @if (!loading()) {
+        <span class="count-pill">{{ filtered().length }}</span>
+      }
+    </div>
+    <button class="button text-button" type="button" (click)="reload()" [disabled]="loading()">
+      <app-icon name="refresh" /> Обновить
+    </button>
+  </div>
+  <div class="catalog-filters">
+    <div class="field">
+      <label for="catalog-search">Название или код</label>
+      <div class="search-input">
+        <app-icon name="search" /><input
+          id="catalog-search"
+          type="search"
+          [formControl]="search"
+          placeholder="Например, EQ-0001 или насос"
+        />
+      </div>
+    </div>
+    <div class="field">
+      <label for="filter-type">Тип оборудования</label
+      ><select id="filter-type" [formControl]="typeFilter">
+        <option value="">Все типы</option>
+        @for (type of types(); track type.id) {
+          <option [value]="type.id">{{ type.name }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="filter-object">Объект добычи</label
+      ><select id="filter-object" [formControl]="objectFilter">
+        <option value="">Все объекты</option>
+        @for (object of objects(); track object.id) {
+          <option [value]="object.id">{{ object.name }}</option>
+        }
+      </select>
+    </div>
+  </div>
+  @if (query() || typeId() || objectId()) {
+    <div class="active-filters">
+      <span>Применены фильтры</span
+      ><button class="inline-link" type="button" (click)="reset()">Сбросить</button>
+    </div>
+  }
+  @if (error()) {
+    <div class="notice error-notice catalog-error" role="alert">
+      <app-icon name="alert" />{{ error()
+      }}<button class="inline-link" type="button" (click)="reload()">Повторить</button>
+    </div>
+  }
+  @if (loading()) {
+    <div class="loading-state" role="status"><span class="spinner"></span> Загружаем каталог…</div>
+  } @else if (!error() && filtered().length) {
+    <div class="table-scroll">
+      <table class="catalog-table">
+        <thead>
+          <tr>
+            <th>Оборудование</th>
+            <th>Тип</th>
+            <th>Объект добычи</th>
+            <th><span class="visually-hidden">Открыть карточку</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of filtered(); track item.id) {
+            <tr>
+              <td>
+                <a class="catalog-item" [routerLink]="['/equipment', item.id]"
+                  ><span class="file-tile"><app-icon name="box" /></span
+                  ><span
+                    ><strong>{{ item.name }}</strong
+                    ><code>{{ item.code }}</code></span
+                  ></a
+                >
+              </td>
+              <td>
+                <span class="format-tag">{{ item.equipmentType.name }}</span>
+              </td>
+              <td class="catalog-object">
+                <strong>{{ item.productionObject.name }}</strong><small>{{
+                  item.productionObject.code
+                }}</small>
+              </td>
+              <td>
+                <a
+                  class="icon-button"
+                  [routerLink]="['/equipment', item.id]"
+                  [attr.aria-label]="'Открыть ' + item.name"
+                  ><app-icon name="arrow"
+                /></a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="history-bottom">
+      <span>Показано {{ filtered().length }} из {{ items().length }}</span
+      ><span>Информация из каталога оборудования</span>
+    </div>
+  } @else if (!error()) {
+    <div class="empty-state">
+      <span class="empty-icon"><app-icon name="box" /></span>
+      <h3>
+        {{ query() || typeId() || objectId() ? 'Оборудование не найдено' : 'Каталог пока пуст' }}
+      </h3>
+      <p>
+        {{
+          query() || typeId() || objectId()
+            ? 'Измените запрос или сбросьте фильтры.'
+            : 'Добавленное оборудование появится здесь.'
+        }}
+      </p>
+    </div>
+  }
+</section>

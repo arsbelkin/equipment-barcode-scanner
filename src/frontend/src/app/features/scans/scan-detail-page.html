@@ -159,8 +159,19 @@
                 } @else {
                   <div class="unknown-code">
                     <app-icon name="box" />
-                    <p>Код распознан, но оборудование с таким кодом не найдено в каталоге.</p>
+                    <p>
+                      Код распознан, но на момент сканирования оборудование с таким кодом не было
+                      найдено в каталоге.
+                    </p>
                   </div>
+                  @if (auth.user()?.isAdmin) {
+                    <a
+                      class="button secondary full-width"
+                      routerLink="/equipment/new"
+                      [queryParams]="{ code: code.text, scan: item.id }"
+                      ><app-icon name="box" /> Создать карточку оборудования</a
+                    >
+                  }
                 }
               </article>
             }

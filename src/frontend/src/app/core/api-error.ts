@@ -8,6 +8,7 @@ export function apiError(
   if (error.status === 0 || error.status === 502 || error.status === 504)
     return 'Сервер недоступен. Проверьте соединение и попробуйте ещё раз.';
   if (error.status === 404) return 'Запись не найдена или больше недоступна.';
+  if (error.status === 403) return 'Недостаточно прав для выполнения операции.';
   if (error.status === 401) return 'Не удалось войти. Проверьте почту и пароль.';
   if (error.status === 413) return 'Фотография слишком большая. Максимальный размер — 10 МБ.';
   if (error.status === 415) return 'Выберите фотографию в формате JPEG или PNG.';

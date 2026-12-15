@@ -17,6 +17,18 @@ import { Icon } from '../shared/icon';
           <a routerLink="/scans" routerLinkActive="active" class="nav-link"
             ><app-icon name="scan" /> Сканирования <app-icon name="chevron"
           /></a>
+          <a routerLink="/equipment" routerLinkActive="active" class="nav-link"
+            ><app-icon name="box" /> Оборудование <app-icon name="chevron"
+          /></a>
+          @if (auth.user()?.isAdmin) {
+            <div class="nav-section-label admin-nav-label">СПРАВОЧНИКИ</div>
+            <a routerLink="/equipment-types" routerLinkActive="active" class="nav-link"
+              ><app-icon name="file" /> Типы оборудования</a
+            >
+            <a routerLink="/production-objects" routerLinkActive="active" class="nav-link"
+              ><app-icon name="box" /> Объекты добычи</a
+            >
+          }
         </nav>
         <div class="sidebar-note">
           <div class="sidebar-note-mark"><app-icon name="box" /></div>

@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from './core/auth.guard';
+import { adminGuard, authGuard, guestGuard } from './core/auth.guard';
 
 export const routes: Routes = [
   {
@@ -34,10 +34,51 @@ export const routes: Routes = [
           import('./features/scans/scan-detail-page').then((m) => m.ScanDetailPage),
       },
       {
+        path: 'equipment',
+        title: 'Каталог оборудования · Equipment Scanner',
+        loadComponent: () =>
+          import('./features/equipment/equipment-list-page').then((m) => m.EquipmentListPage),
+      },
+      {
+        path: 'equipment/new',
+        canActivate: [adminGuard],
+        title: 'Новое оборудование · Equipment Scanner',
+        loadComponent: () =>
+          import('./features/equipment/equipment-form-page').then((m) => m.EquipmentFormPage),
+      },
+      {
+        path: 'equipment/:id/edit',
+        canActivate: [adminGuard],
+        title: 'Редактирование оборудования · Equipment Scanner',
+        loadComponent: () =>
+          import('./features/equipment/equipment-form-page').then((m) => m.EquipmentFormPage),
+      },
+      {
         path: 'equipment/:id',
         title: 'Карточка оборудования · Equipment Scanner',
         loadComponent: () =>
           import('./features/equipment/equipment-page').then((m) => m.EquipmentPage),
+      },
+      {
+        path: 'equipment-types',
+        canActivate: [adminGuard],
+        data: { directory: 'types' },
+        title: 'Типы оборудования · Equipment Scanner',
+        loadComponent: () =>
+          import('./features/directories/directory-page').then((m) => m.DirectoryPage),
+      },
+      {
+        path: 'production-objects',
+        canActivate: [adminGuard],
+        data: { directory: 'objects' },
+        title: 'Объекты добычи · Equipment Scanner',
+        loadComponent: () =>
+          import('./features/directories/directory-page').then((m) => m.DirectoryPage),
+      },
+      {
+        path: 'forbidden',
+        title: 'Доступ ограничен · Equipment Scanner',
+        loadComponent: () => import('./layout/forbidden-page').then((m) => m.ForbiddenPage),
       },
       {
         path: '**',

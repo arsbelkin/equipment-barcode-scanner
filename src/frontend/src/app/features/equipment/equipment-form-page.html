@@ -1,0 +1,280 @@
+<a
+  class="back-link"
+  [routerLink]="id ? ['/equipment', id] : backScan ? ['/scans', backScan] : ['/equipment']"
+  ><app-icon name="back" />
+  {{ id ? 'К карточке оборудования' : backScan ? 'К результату сканирования' : 'В каталог' }}</a
+>
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">КАТАЛОГ ОБОРУДОВАНИЯ</span>
+    <h1>{{ id ? 'Редактирование оборудования' : 'Новое оборудование' }}</h1>
+    <p>Укажите маркировку, объект добычи и характеристики.</p>
+  </div>
+</div>
+@if (loading()) {
+  <div class="loading-state card" role="status">
+    <span class="spinner"></span> Загружаем данные…
+  </div>
+} @else if (loadError()) {
+  <div class="notice error-notice" role="alert">
+    {{ loadError() }}<button class="inline-link" type="button" (click)="load()">Повторить</button>
+  </div>
+} @else {
+  @if (!types().length || !objects().length) {
+    <div class="notice" role="status">
+      Перед созданием оборудования заполните
+      <a routerLink="/equipment-types" class="inline-link">типы оборудования</a> и
+      <a routerLink="/production-objects" class="inline-link">объекты добычи</a>.
+    </div>
+  }
+  @if (prefilledCode) {
+    <div class="notice" role="status">
+      <app-icon name="scan" /> Код маркировки взят из результата сканирования. Проверьте его и
+      заполните карточку.
+    </div>
+  }
+  <form (ngSubmit)="submit()" [formGroup]="form" class="catalog-form" novalidate>
+    <fieldset [disabled]="saving()">
+      <section class="card form-section">
+        <div class="section-heading">
+          <div class="section-title">
+            <span class="step-number">01</span>
+            <h2>Оборудование и маркировка</h2>
+          </div>
+          <span class="subtle">* Обязательные поля</span>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="equipment-code">Код маркировки *</label
+            ><input
+              id="equipment-code"
+              formControlName="code"
+              maxlength="50"
+              placeholder="EQ-0009"
+            /><app-field-error
+              [control]="form.controls.code"
+              label="Латинские буквы, цифры, дефис, точка или подчёркивание."
+            />
+          </div>
+          <div class="field">
+            <label for="equipment-name">Название *</label
+            ><input
+              id="equipment-name"
+              formControlName="name"
+              maxlength="150"
+              placeholder="Насос скважины №102"
+            /><app-field-error [control]="form.controls.name" />
+          </div>
+          <div class="field">
+            <label for="equipment-type">Тип оборудования *</label
+            ><select id="equipment-type" formControlName="equipmentTypeId">
+              <option value="">Выберите тип</option>
+              @for (type of types(); track type.id) {
+                <option [value]="type.id">{{ type.name }}</option>
+              }</select
+            ><app-field-error [control]="form.controls.equipmentTypeId" />
+          </div>
+          <div class="field">
+            <label for="production-object">Объект добычи *</label
+            ><select id="production-object" formControlName="productionObjectId">
+              <option value="">Выберите объект</option>
+              @for (object of objects(); track object.id) {
+                <option [value]="object.id">{{ object.name }}</option>
+              }</select
+            ><app-field-error [control]="form.controls.productionObjectId" />
+          </div>
+        </div>
+      </section>
+      <section class="card form-section">
+        <div class="section-heading">
+          <div class="section-title">
+            <span class="step-number">02</span>
+            <h2>Общие сведения</h2>
+          </div>
+          <span class="subtle">Необязательно</span>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="manufacturer">Изготовитель</label
+            ><input
+              id="manufacturer"
+              formControlName="manufacturer"
+              maxlength="100"
+            /><app-field-error [control]="form.controls.manufacturer" />
+          </div>
+          <div class="field">
+            <label for="model">Модель</label
+            ><input id="model" formControlName="model" maxlength="100" /><app-field-error
+              [control]="form.controls.model"
+            />
+          </div>
+          <div class="field">
+            <label for="serial-number">Заводской номер</label
+            ><input
+              id="serial-number"
+              formControlName="serialNumber"
+              maxlength="100"
+            /><app-field-error [control]="form.controls.serialNumber" />
+          </div>
+          <div class="field">
+            <label for="location">Место установки</label
+            ><input id="location" formControlName="location" maxlength="250" /><app-field-error
+              [control]="form.controls.location"
+            />
+          </div>
+          <div class="field form-wide">
+            <label for="description">Описание</label
+            ><input
+              id="description"
+              formControlName="description"
+              maxlength="1000"
+            /><app-field-error [control]="form.controls.description" />
+          </div>
+        </div>
+      </section>
+      <section class="card form-section">
+        <div class="section-heading">
+          <div class="section-title">
+            <span class="step-number">03</span>
+            <h2>Технические характеристики</h2>
+          </div>
+        </div>
+        @if (!typeCode()) {
+          <div class="empty-parameters form-padding">
+            Выберите тип оборудования, чтобы заполнить характеристики.
+          </div>
+        } @else if (fields().length) {
+          <div class="form-grid" [formGroup]="knownParameters">
+            @for (field of fields(); track field.key) {
+              <div class="field">
+                <label [for]="field.key">{{ field.label }}{{ field.required ? ' *' : '' }}</label>
+                <div class="input-with-unit">
+                  <input
+                    [id]="field.key"
+                    type="number"
+                    [formControlName]="field.key"
+                    [attr.step]="field.integer ? '1' : 'any'"
+                    [attr.min]="field.allowZero ? 0 : null"
+                  /><span>{{ field.unit }}</span>
+                </div>
+                <app-field-error
+                  [control]="knownParameters.controls[field.key]"
+                  [label]="
+                    field.integer
+                      ? 'Введите положительное целое число.'
+                      : field.allowZero
+                        ? 'Введите число не меньше нуля.'
+                        : 'Введите число больше нуля.'
+                  "
+                />
+              </div>
+            }
+          </div>
+          @if (knownParameters.hasError('pressureRange') && knownParameters.touched) {
+            <div class="notice error-notice form-notice" role="alert">
+              Максимальное давление должно быть больше минимального.
+            </div>
+          }
+        } @else {
+          <div class="custom-parameters form-padding">
+            <p class="muted">Добавьте характеристики, которые описывают этот тип оборудования.</p>
+            @for (row of customParameters.controls; track row; let index = $index) {
+              <div class="custom-parameter-row" [formGroup]="row">
+                <div class="field">
+                  <label [for]="'custom-key-' + index">Характеристика</label
+                  ><input
+                    [id]="'custom-key-' + index"
+                    formControlName="key"
+                    maxlength="64"
+                    placeholder="Например, диаметр, мм"
+                  /><app-field-error [control]="row.controls.key" />
+                </div>
+                <div class="field">
+                  <label [for]="'custom-kind-' + index">Тип значения</label
+                  ><select [id]="'custom-kind-' + index" formControlName="kind">
+                    <option value="text">Текст</option>
+                    <option value="number">Число</option>
+                    <option value="boolean">Да / Нет</option>
+                    <option value="null">Без значения</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label [for]="'custom-value-' + index">Значение</label>
+                  @if (row.controls.kind.value === 'boolean') {
+                    <select [id]="'custom-value-' + index" formControlName="value">
+                      <option value="">Выберите значение</option>
+                      <option value="true">Да</option>
+                      <option value="false">Нет</option>
+                    </select>
+                  } @else if (row.controls.kind.value === 'text') {
+                    <textarea
+                      [id]="'custom-value-' + index"
+                      formControlName="value"
+                      rows="2"
+                    ></textarea>
+                  } @else {
+                    <input
+                      [id]="'custom-value-' + index"
+                      formControlName="value"
+                      [type]="row.controls.kind.value === 'number' ? 'number' : 'text'"
+                      step="any"
+                      [readOnly]="row.controls.kind.value === 'null'"
+                    />
+                  }
+                  <app-field-error [control]="row.controls.value" />
+                  @if (row.touched && row.hasError('number')) {
+                    <span class="field-error">Введите число.</span>
+                  }
+                  @if (row.touched && row.hasError('boolean')) {
+                    <span class="field-error">Выберите «Да» или «Нет».</span>
+                  }
+                </div>
+                <button
+                  class="icon-button danger-icon"
+                  type="button"
+                  (click)="customParameters.removeAt(index)"
+                  [attr.aria-label]="'Удалить характеристику ' + (index + 1)"
+                >
+                  <app-icon name="trash" />
+                </button>
+              </div>
+            }
+            @if (customParameters.hasError('duplicate')) {
+              <div class="notice error-notice" role="alert">
+                Названия характеристик не должны повторяться.
+              </div>
+            }
+            <button
+              type="button"
+              class="button secondary"
+              (click)="addCustom()"
+              [disabled]="customParameters.length >= 32"
+            >
+              Добавить характеристику
+            </button>
+          </div>
+        }
+      </section>
+    </fieldset>
+    @if (error()) {
+      <div class="notice error-notice" role="alert"><app-icon name="alert" />{{ error() }}</div>
+    }
+    <div class="form-actions">
+      <a
+        class="button secondary"
+        [routerLink]="id ? ['/equipment', id] : backScan ? ['/scans', backScan] : ['/equipment']"
+        >Отмена</a
+      ><button
+        type="submit"
+        class="button primary"
+        [disabled]="saving() || !types().length || !objects().length"
+      >
+        @if (saving()) {
+          <span class="spinner"></span>
+        }
+        {{ saving() ? 'Сохраняем…' : id ? 'Сохранить изменения' : 'Создать оборудование'
+        }}<app-icon name="check" />
+      </button>
+    </div>
+  </form>
+}

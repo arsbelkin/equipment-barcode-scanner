@@ -28,6 +28,7 @@ import { Icon } from '../../shared/icon';
 import { StatusBadge } from '../../shared/status-badge';
 import { ScanPhoto } from '../../shared/scan-photo';
 import { fileSize } from '../../shared/format';
+import { AuthService } from '../../core/auth.service';
 
 @Component({
   imports: [DatePipe, ReactiveFormsModule, RouterLink, Icon, StatusBadge, ScanPhoto],
@@ -35,6 +36,7 @@ import { fileSize } from '../../shared/format';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScanDetailPage {
+  readonly auth = inject(AuthService);
   private readonly api = inject(ScansService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);

@@ -210,7 +210,9 @@ test('unreadable code and unknown equipment are different states', async ({ page
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Маркировка распознана' })).toBeVisible();
   await expect(
-    page.getByText('Код распознан, но оборудование с таким кодом не найдено в каталоге.'),
+    page.getByText(
+      'Код распознан, но на момент сканирования оборудование с таким кодом не было найдено в каталоге.',
+    ),
   ).toBeVisible();
 });
 
