@@ -1,0 +1,118 @@
+<a class="back-link" [routerLink]="backScan ? ['/scans', backScan] : ['/scans']"
+  ><app-icon name="back" /> {{ backScan ? 'К результату сканирования' : 'К сканированиям' }}</a
+>
+@if (loading()) {
+  <div class="loading-state card" role="status">
+    <span class="spinner"></span> Загружаем оборудование…
+  </div>
+}
+@if (error()) {
+  <div class="notice error-notice" role="alert">
+    <app-icon name="alert" />{{ error()
+    }}<button class="inline-link" type="button" (click)="reload()">Повторить</button>
+  </div>
+}
+@if (equipment(); as item) {
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">КАТАЛОГ ОБОРУДОВАНИЯ</span>
+      <h1>Карточка оборудования</h1>
+      <p>Информация об объекте, маркировке и характеристиках.</p>
+    </div>
+    <span class="heading-mark"><app-icon name="box" /> {{ item.equipmentType.name }}</span>
+  </div>
+  <section class="card equipment-hero">
+    <div class="equipment-symbol"><app-icon name="box" /></div>
+    <div class="equipment-hero-text">
+      <span class="eyebrow">{{ item.equipmentType.name }}</span>
+      <h2>{{ item.name }}</h2>
+      <p>
+        {{ item.manufacturer || 'Изготовитель не указан' }}
+        @if (item.model) {
+          <span class="text-separator">/</span> {{ item.model }}
+        }
+      </p>
+    </div>
+    <div class="equipment-code">
+      <span>КОД МАРКИРОВКИ</span><code>{{ item.code }}</code>
+      <div class="barcode-decoration" aria-hidden="true"></div>
+    </div>
+  </section>
+  <div class="equipment-grid">
+    <section class="card">
+      <div class="section-heading">
+        <h2>Общие сведения</h2>
+        <app-icon name="file" />
+      </div>
+      <dl class="info-list">
+        <div>
+          <dt>Тип оборудования</dt>
+          <dd>{{ item.equipmentType.name }}</dd>
+        </div>
+        <div>
+          <dt>Изготовитель</dt>
+          <dd>{{ item.manufacturer || '—' }}</dd>
+        </div>
+        <div>
+          <dt>Модель</dt>
+          <dd>{{ item.model || '—' }}</dd>
+        </div>
+        <div>
+          <dt>Заводской номер</dt>
+          <dd class="monospace">{{ item.serialNumber || '—' }}</dd>
+        </div>
+        <div>
+          <dt>Место установки</dt>
+          <dd>{{ item.location || '—' }}</dd>
+        </div>
+      </dl>
+      @if (item.description) {
+        <div class="description-block">
+          <h3>Описание</h3>
+          <p>{{ item.description }}</p>
+        </div>
+      }
+    </section>
+    <section class="card production-card">
+      <div class="section-heading">
+        <h2>Объект добычи</h2>
+        <app-icon name="box" />
+      </div>
+      <div class="production-summary">
+        <span class="format-tag">{{ item.productionObject.code }}</span>
+        <h3>{{ item.productionObject.name }}</h3>
+        <p>{{ objectType(item.productionObject.type) }}</p>
+      </div>
+      <dl class="info-list">
+        <div>
+          <dt>Расположение</dt>
+          <dd>{{ item.productionObject.location }}</dd>
+        </div>
+      </dl>
+      @if (item.productionObject.description) {
+        <p class="production-description">{{ item.productionObject.description }}</p>
+      }
+    </section>
+  </div>
+  <section class="card parameters-card">
+    <div class="section-heading">
+      <div class="section-title">
+        <h2>Технические характеристики</h2>
+        <span class="count-pill">{{ parameters(item).length }}</span>
+      </div>
+      <span class="subtle">{{ item.equipmentType.name }}</span>
+    </div>
+    <dl class="parameter-grid">
+      @for (parameter of parameters(item); track parameter.name) {
+        <div class="parameter">
+          <dt>{{ parameter.name }}</dt>
+          <dd>
+            {{ parameter.value }} <span>{{ parameter.unit }}</span>
+          </dd>
+        </div>
+      } @empty {
+        <div class="empty-parameters">Характеристики пока не указаны.</div>
+      }
+    </dl>
+  </section>
+}

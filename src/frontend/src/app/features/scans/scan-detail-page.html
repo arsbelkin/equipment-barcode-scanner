@@ -1,0 +1,202 @@
+<a class="back-link" routerLink="/scans"><app-icon name="back" /> Все сканирования</a>
+@if (error()) {
+  <div class="notice error-notice" role="alert">
+    <app-icon name="alert" />{{ error()
+    }}<button class="inline-link" type="button" (click)="reload()">Повторить</button>
+  </div>
+}
+@if (loading() && !scan()) {
+  <div class="loading-state card" role="status">
+    <span class="spinner"></span> Загружаем сканирование…
+  </div>
+}
+@if (scan(); as item) {
+  <div class="page-heading detail-heading">
+    <div>
+      <span class="eyebrow">РЕЗУЛЬТАТ СКАНИРОВАНИЯ</span>
+      <h1>{{ item.name }}</h1>
+      <p>
+        {{ item.createdTime | date: 'd MMMM yyyy, HH:mm' }} <span class="text-separator">/</span>
+        {{ fileSize(item.size) }}
+      </p>
+    </div>
+    <div class="heading-actions">
+      <button class="button secondary" type="button" (click)="edit()">
+        <app-icon name="edit" /> Переименовать</button
+      ><button
+        class="icon-button danger-icon"
+        type="button"
+        (click)="confirmDelete()"
+        aria-label="Удалить сканирование"
+        title="Удалить"
+      >
+        <app-icon name="trash" />
+      </button>
+    </div>
+  </div>
+  @if (editing()) {
+    <form class="rename-form card" (submit)="$event.preventDefault(); saveName()">
+      <div class="field">
+        <label for="scan-name">Название сканирования</label
+        ><input
+          id="scan-name"
+          [formControl]="nameControl"
+          maxlength="255"
+          [attr.aria-invalid]="nameControl.touched && nameControl.invalid"
+        />
+        @if (nameControl.touched && (nameControl.invalid || !nameControl.value.trim())) {
+          <span class="field-error">Введите название длиной до 255 символов.</span>
+        }
+      </div>
+      <button class="button primary" type="submit" [disabled]="saving()">
+        {{ saving() ? 'Сохраняем…' : 'Сохранить' }}</button><button
+        class="button secondary"
+        type="button"
+        (click)="editing.set(false)"
+        [disabled]="saving()"
+      >
+        Отмена
+      </button>
+    </form>
+  }
+  @if (actionError() && !deleteDialog.open) {
+    <div class="notice error-notice" role="alert">{{ actionError() }}</div>
+  }
+  <div class="detail-grid">
+    <section class="card photo-card">
+      <div class="section-heading">
+        <h2>Исходная фотография</h2>
+        <span class="subtle">{{ item.contentType === 'image/png' ? 'PNG' : 'JPEG' }}</span>
+      </div>
+      <div class="photo-stage">
+        <app-scan-photo [scanId]="item.id" [alt]="item.originalFileName" />
+      </div>
+      <div class="photo-caption">
+        <app-icon name="file" /><span>{{ item.originalFileName }}</span>
+      </div>
+    </section>
+    <section class="card recognition-card" aria-labelledby="result-title">
+      <div class="section-heading">
+        <h2 id="result-title">Распознавание</h2>
+        <app-status-badge [status]="item.status" />
+      </div>
+      <div class="recognition-content" aria-live="polite">
+        @if (isPending(item)) {
+          <div class="processing-illustration"><app-icon name="scan" /><span></span></div>
+          <h3>
+            {{ item.status === 'Uploaded' ? 'Фотография загружена' : 'Распознаём маркировку' }}
+          </h3>
+          <p class="muted">
+            {{
+              item.status === 'Uploaded'
+                ? 'Задача ожидает отправки на распознавание.'
+                : 'Ищем QR- и штрихкоды на фотографии.'
+            }}
+            Результат появится здесь автоматически.
+          </p>
+          <div class="processing-note">
+            <span class="spinner"></span> Можно оставить страницу открытой
+          </div>
+        } @else if (item.status === 'NotRecognized') {
+          <span class="result-symbol warning"><app-icon name="scan" /></span>
+          <h3>Код не распознан</h3>
+          <p class="muted">На фотографии не удалось прочитать QR- или штрихкод.</p>
+          <div class="tip-box">
+            <strong>Попробуйте другую фотографию</strong>
+            <ul>
+              <li>Снимите маркировку крупнее и без бликов.</li>
+              <li>Убедитесь, что код целиком попадает в кадр.</li>
+              <li>Проверьте резкость и освещение.</li>
+            </ul>
+          </div>
+          <a class="button secondary" routerLink="/scans" fragment="upload"
+            ><app-icon name="upload" /> Загрузить другую фотографию</a
+          >
+        } @else if (item.status === 'Failed') {
+          <span class="result-symbol failure"><app-icon name="alert" /></span>
+          <h3>Не удалось обработать фотографию</h3>
+          <p class="muted">
+            {{
+              item.error ||
+                'Во время распознавания произошла ошибка. Попробуйте загрузить фотографию ещё раз.'
+            }}
+          </p>
+          <a class="button secondary" routerLink="/scans" fragment="upload"
+            ><app-icon name="upload" /> Новая фотография</a
+          >
+        } @else {
+          <div class="result-summary">
+            <span class="result-symbol success"><app-icon name="check" /></span>
+            <div>
+              <h3>Маркировка распознана</h3>
+              <p class="muted">Найдено кодов: {{ item.codes.length }}</p>
+            </div>
+          </div>
+          <div class="recognized-codes">
+            @for (code of item.codes; track $index; let index = $index) {
+              <article class="code-card">
+                <div class="code-card-heading">
+                  <span class="format-tag">{{ code.format }}</span><button
+                    class="icon-button"
+                    type="button"
+                    (click)="copy(code.text, index)"
+                    [attr.aria-label]="copied() === index ? 'Код скопирован' : 'Скопировать код'"
+                  >
+                    <app-icon [name]="copied() === index ? 'check' : 'copy'" />
+                  </button>
+                </div>
+                <code class="decoded-text">{{ code.text }}</code>
+                @if (code.equipmentId) {
+                  <div class="match-note">
+                    <app-icon name="check" /> Найдено в каталоге оборудования
+                  </div>
+                  <a
+                    class="button primary full-width"
+                    [routerLink]="['/equipment', code.equipmentId]"
+                    [queryParams]="{ scan: item.id }"
+                    >Карточка оборудования <app-icon name="arrow"
+                  /></a>
+                } @else {
+                  <div class="unknown-code">
+                    <app-icon name="box" />
+                    <p>Код распознан, но оборудование с таким кодом не найдено в каталоге.</p>
+                  </div>
+                }
+              </article>
+            }
+          </div>
+        }
+      </div>
+      @if (item.completedTime) {
+        <div class="recognition-footer">
+          <app-icon name="clock" /> Завершено {{ item.completedTime | date: 'd MMM, HH:mm' }}
+        </div>
+      }
+    </section>
+  </div>
+  <dialog
+    #deleteDialog
+    class="confirm-dialog"
+    (cancel)="deleting() && $event.preventDefault()"
+    aria-labelledby="delete-title"
+  >
+    <span class="result-symbol failure"><app-icon name="trash" /></span>
+    <h2 id="delete-title">Удалить сканирование?</h2>
+    <p>Фотография «{{ item.name }}» и результаты распознавания будут удалены.</p>
+    @if (actionError()) {
+      <div class="notice error-notice" role="alert">{{ actionError() }}</div>
+    }
+    <div class="dialog-actions">
+      <button
+        class="button secondary"
+        type="button"
+        (click)="deleteDialog.close()"
+        [disabled]="deleting()"
+      >
+        Отмена</button
+      ><button class="button danger" type="button" (click)="delete()" [disabled]="deleting()">
+        {{ deleting() ? 'Удаляем…' : 'Удалить' }}
+      </button>
+    </div>
+  </dialog>
+}

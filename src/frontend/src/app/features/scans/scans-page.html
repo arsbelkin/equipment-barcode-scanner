@@ -1,0 +1,232 @@
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">РАБОЧАЯ ОБЛАСТЬ</span>
+    <h1>Сканирование оборудования</h1>
+    <p>Загрузите маркировку — найдите нужное оборудование.</p>
+  </div>
+  <span class="heading-mark"><app-icon name="scan" /> QR и штрихкоды</span>
+</div>
+<div class="upload-grid" id="upload">
+  <section class="card upload-card" aria-labelledby="upload-title">
+    <div class="section-heading">
+      <div class="section-title">
+        <span class="step-number">01</span>
+        <h2 id="upload-title">Новая фотография</h2>
+      </div>
+      <span class="subtle">JPEG, PNG · до 10 МБ</span>
+    </div>
+    <input
+      #fileInput
+      class="visually-hidden"
+      tabindex="-1"
+      type="file"
+      accept="image/jpeg,image/png,.jpg,.jpeg,.png"
+      (change)="choose($event)"
+      [disabled]="uploading()"
+      aria-label="Фотография для сканирования"
+    />
+    <div
+      class="drop-zone"
+      [class.dragging]="dragging()"
+      [class.has-file]="file()"
+      (dragover)="$event.preventDefault(); dragging.set(true)"
+      (dragleave)="dragging.set(false)"
+      (drop)="drop($event)"
+    >
+      @if (file(); as selected) {
+        <div class="selected-photo">
+          <img [src]="preview()" alt="Предварительный просмотр выбранной фотографии" />
+          <div class="selected-file">
+            <app-icon name="file" />
+            <div>
+              <strong>{{ selected.name }}</strong><span
+                >{{ fileSize(selected.size) }} · готово к загрузке</span
+              >
+            </div>
+            <button
+              class="icon-button"
+              type="button"
+              (click)="clear()"
+              [disabled]="uploading()"
+              aria-label="Убрать выбранную фотографию"
+            >
+              <app-icon name="close" />
+            </button>
+          </div>
+        </div>
+      } @else {
+        <div class="upload-symbol"><app-icon name="upload" /></div>
+        <h3>Перетащите фотографию сюда</h3>
+        <p>или выберите файл на устройстве</p>
+        <button class="button secondary" type="button" (click)="fileInput.click()">
+          Выбрать фотографию
+        </button>
+      }
+    </div>
+    @if (uploadError()) {
+      <div class="notice error-notice" role="alert">
+        <app-icon name="alert" />{{ uploadError() }}
+      </div>
+    }
+    <div class="upload-actions">
+      <p><app-icon name="scan" /> Маркировка должна быть хорошо видна</p>
+      <button
+        class="button primary"
+        type="button"
+        [disabled]="!file() || uploading()"
+        (click)="upload()"
+      >
+        @if (uploading()) {
+          <span class="spinner"></span> Загружаем…
+        } @else {
+          Начать сканирование <app-icon name="arrow" />
+        }
+      </button>
+    </div>
+  </section>
+  <aside class="how-it-works">
+    <div class="how-heading">
+      <span class="eyebrow">КАК ЭТО РАБОТАЕТ</span><app-icon name="scan" />
+    </div>
+    <h2>Одна фотография.<br />Вся информация.</h2>
+    <ol class="process-list">
+      <li>
+        <span>1</span>
+        <div>
+          <strong>Загрузите маркировку</strong>
+          <p>Фотографию QR- или штрихкода.</p>
+        </div>
+      </li>
+      <li>
+        <span>2</span>
+        <div>
+          <strong>Дождитесь распознавания</strong>
+          <p>Статус обновится автоматически.</p>
+        </div>
+      </li>
+      <li>
+        <span>3</span>
+        <div>
+          <strong>Откройте оборудование</strong>
+          <p>Объект, тип и характеристики.</p>
+        </div>
+      </li>
+    </ol>
+    <div class="how-footer">
+      <app-icon name="box" /><span>От кода — к точной карточке</span><app-icon name="arrow" />
+    </div>
+  </aside>
+</div>
+<section class="card history-card" aria-labelledby="history-title">
+  <div class="section-heading history-heading">
+    <div class="section-title">
+      <h2 id="history-title">Мои сканирования</h2>
+      @if (!loading()) {
+        <span class="count-pill">{{ scans().length }}</span>
+      }
+    </div>
+    <button class="button text-button" type="button" (click)="reload()" [disabled]="loading()">
+      <app-icon name="refresh" /> Обновить
+    </button>
+  </div>
+  @if (scans().length) {
+    <div class="history-tools">
+      <div class="search-input">
+        <app-icon name="search" /><input
+          type="search"
+          placeholder="Поиск по названию"
+          aria-label="Поиск сканирований"
+          [value]="search()"
+          (input)="search.set($any($event.target).value)"
+        />
+      </div>
+      <select
+        aria-label="Статус сканирования"
+        [value]="status()"
+        (change)="status.set($any($event.target).value)"
+      >
+        <option value="">Все статусы</option>
+        @for (option of statusOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    </div>
+  }
+  @if (listError()) {
+    <div class="notice error-notice history-error" role="alert">
+      <app-icon name="alert" />{{ listError()
+      }}<button class="inline-link" type="button" (click)="reload()">Повторить</button>
+    </div>
+  }
+  @if (loading()) {
+    <div class="loading-state" role="status">
+      <span class="spinner"></span> Загружаем сканирования…
+    </div>
+  } @else if (!scans().length && !listError()) {
+    <div class="empty-state">
+      <span class="empty-icon"><app-icon name="scan" /></span>
+      <h3>Здесь появятся ваши сканирования</h3>
+      <p>
+        Загрузите первую фотографию маркировки.<br />Результаты сохранятся в вашем личном архиве.
+      </p>
+    </div>
+  } @else if (scans().length) {
+    <div class="table-scroll">
+      <table class="scans-table">
+        <thead>
+          <tr>
+            <th>Название</th>
+            <th>Дата загрузки</th>
+            <th>Статус</th>
+            <th><span class="visually-hidden">Открыть</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (scan of filtered(); track scan.id) {
+            <tr>
+              <td>
+                <a class="scan-title" [routerLink]="['/scans', scan.id]"
+                  ><span class="file-tile"><app-icon name="file" /></span
+                  ><span
+                    ><strong>{{ scan.name }}</strong
+                    ><small
+                      >{{ fileSize(scan.size) }} ·
+                      {{ scan.contentType === 'image/png' ? 'PNG' : 'JPEG' }}</small
+                    ></span
+                  ></a
+                >
+              </td>
+              <td class="date-cell">
+                {{ scan.createdTime | date: 'd MMM yyyy'
+                }}<small>{{ scan.createdTime | date: 'HH:mm' }}</small>
+              </td>
+              <td><app-status-badge [status]="scan.status" /></td>
+              <td>
+                <a
+                  class="icon-button"
+                  [routerLink]="['/scans', scan.id]"
+                  [attr.aria-label]="'Открыть ' + scan.name"
+                  ><app-icon name="arrow"
+                /></a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (!filtered().length) {
+      <div class="empty-state compact">
+        <h3>Ничего не найдено</h3>
+        <p>Попробуйте другое название или статус.</p>
+      </div>
+    }
+    <div class="history-bottom">
+      <span>Показано {{ filtered().length }} из {{ scans().length }}</span>
+      @if (processingCount()) {
+        <span><span class="live-dot"></span> Есть задачи в обработке · автообновление</span>
+      } @else {
+        <span>Ваши фотографии и результаты</span>
+      }
+    </div>
+  }
+</section>
