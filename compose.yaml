@@ -39,13 +39,61 @@ services:
       retries: 10
       start_period: 20s
 
-  recognition-worker:
+  api:
     build:
-      context: ./src/backend/recognition-worker
-    profiles: [recognition]
+      context: ./src/backend/api
     restart: unless-stopped
     init: true
     depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Docker
+      DOTNET_ENVIRONMENT: Docker
+      ASPNETCORE_HTTP_PORTS: 8080
+    ports:
+      - "127.0.0.1:${API_PORT:-5275}:8080"
+    volumes:
+      - type: bind
+        source: ${API_SETTINGS_FILE:-./src/backend/api/appsettings.Docker.json}
+        target: /app/appsettings.Docker.json
+        read_only: true
+        bind:
+          create_host_path: false
+      - ${PHOTOS_PATH:-./src/backend/api/Storage/Photos}:/app/photos
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/health/db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  frontend:
+    build:
+      context: ./src/frontend
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-4200}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  recognition-worker:
+    build:
+      context: ./src/backend/recognition-worker
+    restart: unless-stopped
+    init: true
+    depends_on:
+      api:
+        condition: service_healthy
       rabbitmq:
         condition: service_healthy
     environment:
@@ -61,7 +109,7 @@ services:
       RECONNECT_DELAY_SECONDS: 5
       LOG_LEVEL: INFO
     volumes:
-      - ./src/backend/api/Storage/Photos:/app/photos:ro
+      - ${PHOTOS_PATH:-./src/backend/api/Storage/Photos}:/app/photos:ro
 
 volumes:
   postgres_data:

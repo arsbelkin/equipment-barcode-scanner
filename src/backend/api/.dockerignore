@@ -1,0 +1,12 @@
+bin
+obj
+Storage
+appsettings.*.json
+appsettings.*.json.template
+.env*
+.git
+.idea
+*.user
+*.suo
+Dockerfile
+.dockerignore

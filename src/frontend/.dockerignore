@@ -1,0 +1,12 @@
+node_modules
+.angular
+dist
+test-results
+playwright-report
+tests
+.env*
+.git
+.idea
+.vscode
+Dockerfile
+.dockerignore

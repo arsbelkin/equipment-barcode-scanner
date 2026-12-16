@@ -592,6 +592,7 @@ FodyWeavers.xsd
 
 # Local API configuration
 /src/backend/api/appsettings.Development.json
+/src/backend/api/appsettings.Docker.json
 
 ### Git ###
 # Created by git for backups. To disable backups in Git:
